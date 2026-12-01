@@ -1,5 +1,6 @@
 mod ai;
 mod calendario;
+mod chat_index;
 mod commands;
 mod google;
 mod models;
@@ -30,6 +31,7 @@ pub fn run() {
             // Cache de scraping + garbage collector na inicialização (default 2 meses).
             scraper_core::init(&conn).ok();
             scraper_core::gc(&conn, scraper_core::now_secs(), scraper_core::GC_DEFAULT).ok();
+            chat_index::init(&conn).ok();
             app.manage(Db(Mutex::new(conn)));
             Ok(())
         })
@@ -45,6 +47,9 @@ pub fn run() {
             commands::get_projeto,
             commands::list_unidades,
             commands::get_unidade,
+            commands::chat_reindex,
+            commands::chat_search,
+            commands::chat_index_status,
             commands::scrape_course,
             commands::get_disciplina,
             commands::data_status,

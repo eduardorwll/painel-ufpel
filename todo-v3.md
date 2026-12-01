@@ -60,7 +60,8 @@
 
 ## Fase D — Chat de IA
 
-- [ ] **D1 · base indexada** — SQLite + graft/prowl + `graphify` (obrigatório).
+- [x] **D1 · base indexada (índice do chat — decisão D4)** — tabela SQLite `chat_index` sobre `scraped`, com normalização sem acento; comandos `chat_reindex`, `chat_search`, `chat_index_status`; 4 testes.
+  - `scripts/indexar-base.sh` roda graft/graphify/prowl (melhor esforço). **Bloqueio:** `graphify extract` exige backend LLM/API key (não configurado neste ambiente).
 - [ ] **D2 · `ia-chat`** — botão flutuante, histórico, permissão booleana, desfazer, scrapers sob demanda, verificação de frescor (< 1 dia).
   - Verify: Playwright (chat + undo) + `cargo test` (guard de permissão).
 - [ ] **Checkpoint D** — chat responde da base, pede permissão, aplica e desfaz.

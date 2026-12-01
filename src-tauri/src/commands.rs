@@ -1,5 +1,5 @@
 use crate::models::{AcademicCalendar, Course, CursoDetalhe, CursoResumo, Discipline, DisciplinaResumo, GradeOficial, NotaRegistro, ProfessorPerfil, ProjetoDetalhe, ProjetoListado, Selecao, ServidorDetalhe, ServidorResumo, UnidadeDetalhe, UnidadeResumo};
-use crate::{calendario, repository, scraper, scraper_core, scraper_cursos, scraper_disciplinas, scraper_professores, scraper_projetos, scraper_unidades, servidor};
+use crate::{calendario, chat_index, repository, scraper, scraper_core, scraper_cursos, scraper_disciplinas, scraper_professores, scraper_projetos, scraper_unidades, servidor};
 use rusqlite::Connection;
 use serde::Serialize;
 use std::sync::Mutex;
@@ -558,4 +558,27 @@ pub async fn get_unidade(db: State<'_, Db>, id: String) -> Result<UnidadeDetalhe
         scraper_core::put(&conn, &url, "unidades", &id, &json, now).map_err(|e| e.to_string())?;
     }
     Ok(d)
+}
+
+
+#[tauri::command]
+pub fn chat_reindex(db: State<'_, Db>) -> Result<usize, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    chat_index::init(&conn).map_err(|e| e.to_string())?;
+    chat_index::reindex(&conn).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn chat_search(db: State<'_, Db>, query: String) -> Result<Vec<chat_index::ChatHit>, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    chat_index::init(&conn).map_err(|e| e.to_string())?;
+    chat_index::search(&conn, &query, 20).map_err(|e| e.to_string())
+}
+
+
+#[tauri::command]
+pub fn chat_index_status(db: State<'_, Db>) -> Result<i64, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    chat_index::init(&conn).map_err(|e| e.to_string())?;
+    chat_index::count(&conn).map_err(|e| e.to_string())
 }
