@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
+  Building2,
   CalendarDays,
+  FolderKanban,
   Gauge,
   GraduationCap,
   History,
@@ -13,6 +15,7 @@ import {
   Settings,
   Sun,
   Table2,
+  Users,
 } from "lucide-react";
 import { cn } from "../lib/cn";
 
@@ -22,6 +25,9 @@ export type TabId =
   | "grade"
   | "disciplina"
   | "disciplinas"
+  | "professores"
+  | "projetos"
+  | "unidades"
   | "config"
   | "notas"
   | "historico"
@@ -33,6 +39,9 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "matriz", label: "Simulador de rematrícula", icon: Table2 },
   { id: "grade", label: "Grade", icon: CalendarDays },
   { id: "disciplinas", label: "Disciplinas", icon: BookOpen },
+  { id: "professores", label: "Professores", icon: Users },
+  { id: "projetos", label: "Projetos", icon: FolderKanban },
+  { id: "unidades", label: "Unidades", icon: Building2 },
   { id: "notas", label: "Notas", icon: GraduationCap },
   { id: "historico", label: "Histórico", icon: History },
   { id: "cockpit", label: "Cockpit", icon: Gauge },

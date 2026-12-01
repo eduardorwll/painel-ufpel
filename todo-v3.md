@@ -38,9 +38,9 @@
   - Verify: Playwright (seleciona curso e persiste).
 - [x] **B3 · `disciplinas-page`** — aba "Disciplinas" (índice/filtros, sem adicionar; detalhe on-demand).
   - Verify: Playwright + `cargo test`.
-- [ ] **B4 · `projetos-page`** — aba "Projetos" (lista/filtros/ordenação + detalhe com links internos).
+- [x] **B4 · `projetos-page`** — aba "Projetos" (lista/filtros/ordenação + detalhe com links internos).
   - Verify: Playwright + `cargo test`.
-- [ ] **B5 · `professores-page`** — "Ecossistema → Professores" (busca/filtros + resumo + Lattes + projetos + disciplinas).
+- [x] **B5 · `professores-page`** — "Ecossistema → Professores" (busca/filtros + resumo + Lattes + projetos + disciplinas).
   - Verify: Playwright.
 - [ ] **Checkpoint B** — onboarding lista cursos reais; Disciplinas/Projetos/Professores funcionam com cache.
 
