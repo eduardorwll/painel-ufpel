@@ -86,6 +86,14 @@ function ProfessorDetail({ id }: { id: string }) {
             Currículo Lattes →
           </a>
         )}
+        <a
+          className="mt-2 ml-3 inline-block text-sm text-blue-600 hover:underline dark:text-blue-300"
+          href={`https://institucional.ufpel.edu.br/servidores/id/${p.id}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          ver no portal ↗
+        </a>
       </Card>
 
       <Card>

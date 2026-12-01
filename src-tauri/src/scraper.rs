@@ -1,4 +1,4 @@
-use crate::models::{Course, Discipline, Semester, TimeBlock, Turma};
+use crate::models::{Course, Discipline, Professor, Semester, TimeBlock, Turma};
 use regex::Regex;
 use scraper::{Element, ElementRef, Html, Selector};
 
@@ -71,6 +71,83 @@ fn parse_horarios_table(table: &ElementRef) -> Vec<TimeBlock> {
     let mut out = Vec::new();
     for cell in table.select(&td_sel) {
         out.extend(parse_horarios_cell(&cell.inner_html()));
+    }
+    out
+}
+
+/// Turmas da página da disciplina (multi-curso, com horários e professores reais).
+pub fn parse_discipline_turmas(html: &str, codigo: &str) -> Vec<Turma> {
+    let doc = Html::parse_document(html);
+    let table_sel = Selector::parse("table.tabela-dados").unwrap();
+    let tr_sel = Selector::parse("tr").unwrap();
+    let td_sel = Selector::parse("td").unwrap();
+    let th_sel = Selector::parse("th").unwrap();
+    let curso_sel = Selector::parse("a[href^='/cursos/cod/']").unwrap();
+    let prof_sel = Selector::parse("a[href^='/servidores/id/']").unwrap();
+    let sched_sel = Selector::parse("table.grade-horarios").unwrap();
+
+    let mut out = Vec::new();
+    for table in doc.select(&table_sel) {
+        let headers: Vec<String> = table
+            .select(&th_sel)
+            .map(|th| th.text().collect::<String>().trim().to_lowercase())
+            .collect();
+        let is_turmas = headers.iter().any(|h| h.contains("turma"))
+            && headers
+                .iter()
+                .any(|h| h.contains("período") || h.contains("periodo"));
+        if !is_turmas {
+            continue;
+        }
+        for row in table.select(&tr_sel) {
+            let tds: Vec<ElementRef> = row.select(&td_sel).collect();
+            if tds.len() < 5 {
+                continue;
+            }
+            let identificador = tds[0].text().collect::<String>().trim().to_string();
+            if identificador.is_empty() {
+                continue;
+            }
+            let periodo = tds[1].text().collect::<String>().trim().replace(' ', "");
+            let vagas = tds[2].text().collect::<String>().trim().parse::<i32>().unwrap_or(0);
+            let matriculados = tds[3].text().collect::<String>().trim().parse::<i32>().unwrap_or(0);
+            let cursos: Vec<String> = tds[4]
+                .select(&curso_sel)
+                .filter_map(|a| {
+                    a.value()
+                        .attr("href")
+                        .and_then(|h| h.rsplit('/').next())
+                        .map(|s| s.to_string())
+                })
+                .collect();
+            let horarios = tds[4]
+                .select(&sched_sel)
+                .next()
+                .map(|t| parse_horarios_table(&t))
+                .unwrap_or_default();
+            let professores: Vec<Professor> = tds
+                .last()
+                .map(|td| {
+                    td.select(&prof_sel)
+                        .map(|a| Professor {
+                            nome: a.text().collect::<String>().trim().to_string(),
+                            papel: None,
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            out.push(Turma {
+                id: format!("{codigo}-{identificador}"),
+                disciplina_codigo: codigo.to_string(),
+                identificador,
+                periodo,
+                vagas,
+                matriculados,
+                cursos,
+                professores,
+                horarios,
+            });
+        }
     }
     out
 }
@@ -306,7 +383,7 @@ pub fn parse_discipline(html: &str, codigo: &str) -> Option<Discipline> {
         conteudo,
         bibliografia_basica,
         bibliografia_complementar: None,
-        turmas: Vec::new(),
+        turmas: parse_discipline_turmas(html, codigo),
     })
 }
 
@@ -332,5 +409,31 @@ mod tests {
         assert_eq!(classify_semester("8º Semestre"), ("SEM".to_string(), 8));
         assert_eq!(classify_semester("Optativas"), ("OPT".to_string(), 0));
         assert_eq!(classify_semester("Complementares"), ("COMP".to_string(), 0));
+    }
+
+    #[test]
+    fn parses_discipline_turmas() {
+        let html = r#"
+        <table class="tabela-dados">
+          <tr class="cor-fundo"><th>Turma</th><th>Período</th><th>Vagas</th><th>Matriculados</th><th>Curso / Horários</th><th>Professores</th></tr>
+          <tr>
+            <td>M1</td><td>2026 / 2</td><td>30</td><td>12</td>
+            <td><a href="/cursos/cod/3900">Ciência da Computação</a>
+              <div class="tooltip"><table class="grade-horarios">
+                <tr><th>Manhã</th><th>Tarde</th><th>Noite</th></tr>
+                <tr><td><span class="grade-horarios-dia">SEG</span>08:00 - 08:50<br></td><td></td><td></td></tr>
+              </table></div>
+            </td>
+            <td><a href="/servidores/id/132456">GUILHERME</a></td>
+          </tr>
+        </table>"#;
+        let turmas = parse_discipline_turmas(html, "22000294");
+        assert_eq!(turmas.len(), 1);
+        assert_eq!(turmas[0].identificador, "M1");
+        assert_eq!(turmas[0].periodo, "2026/2");
+        assert_eq!(turmas[0].cursos, vec!["3900".to_string()]);
+        assert_eq!(turmas[0].professores.len(), 1);
+        assert_eq!(turmas[0].professores[0].nome, "GUILHERME");
+        assert_eq!(turmas[0].horarios.len(), 1);
     }
 }

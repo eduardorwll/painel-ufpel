@@ -42,6 +42,8 @@
 
 ## 🚧 Fase V2.2 · Scrapers (`scraper-discipline` + `scraper-calendar`)
 
+> ✅ Task 7 (turmas/professores reais na disciplina) e Task 10 (origem visível). ⏳ Task 8/9 pendentes.
+
 ### Task 6 — Documentar layouts do portal
 - **Acceptance:** nota em `docs/scraping.md` com os seletores/estrutura de: disciplina, professor e **últimos 4 calendários** CRA.
 - **Verify:** revisão manual (link de origem).

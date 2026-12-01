@@ -54,6 +54,14 @@ export function Disciplina({
             <span className="tnum">{disciplina.creditos} créditos</span>
             <span className="tnum">{disciplina.horas}h</span>
             {disciplina.semestre && <span>{disciplina.semestre}º semestre sugerido</span>}
+            <a
+              href={`https://institucional.ufpel.edu.br/disciplinas/cod/${disciplina.codigo}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-blue-600 hover:underline dark:text-blue-300"
+            >
+              ver no portal ↗
+            </a>
           </div>
         </div>
       </header>
