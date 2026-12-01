@@ -106,7 +106,7 @@ export default function App() {
               {tab === "dashboard" && <Dashboard course={course} onNavigate={setTab} />}
               {tab === "matriz" && <Matriz course={course} calendar={calendar ?? sampleCalendar} />}
               {tab === "grade" && (
-                <Calendar course={course} calendar={calendar ?? sampleCalendar} />
+                <Calendar course={course} calendar={calendar ?? sampleCalendar} onNavigate={setTab} />
               )}
               {tab === "disciplinas" && <Disciplinas />}
               {tab === "professores" && <Professores />}

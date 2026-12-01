@@ -7,7 +7,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { Download, ExternalLink, GripVertical, Plus, Save, Trash2, TriangleAlert } from "lucide-react";
+import { CalendarDays, Download, ExternalLink, GripVertical, History, Plus, Save, Trash2, TriangleAlert } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Badge, Button, Card, Input, Select } from "../components/ui";
 import { cn } from "../lib/cn";
@@ -137,16 +137,19 @@ export function Calendar({
   course,
   calendar,
   mode = "grade",
+  onNavigate,
 }: {
   course: Course;
   calendar: AcademicCalendar;
   mode?: "grade" | "simulador";
+  onNavigate?: (tab: "matriz" | "grade") => void;
 }) {
   const { selecionadas, addSelecionada, removeSelecionada, setTurma, clearGrade, tetoCreditos, semestreAtual, notas, editandoSemestre, setEditandoSemestre } =
     useAppStore();
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [histOpen, setHistOpen] = useState(false);
+  const [googleOpen, setGoogleOpen] = useState(false);
   const [aba, setAba] = useState<"meu" | "outros">("meu");
   const [outros, setOutros] = useState<DisciplinaResumo[]>([]);
 
@@ -293,21 +296,34 @@ export function Calendar({
           </a>
         </div>
         <div className="flex flex-wrap gap-2">
-          {mode === "grade" && (
-            <Button variant="outline" onClick={exportICS} disabled={grade.length === 0}>
-              <Download size={16} /> Exportar .ics
-            </Button>
+          {mode === "grade" ? (
+            <>
+              <Button variant="outline" onClick={exportICS} disabled={grade.length === 0}>
+                <Download size={16} /> Exportar .ics
+              </Button>
+              <Button variant="outline" onClick={() => setGoogleOpen((v) => !v)}>
+                <CalendarDays size={16} /> Google Calendar
+              </Button>
+              <Button variant="outline" onClick={() => setHistOpen((v) => !v)}>
+                <History size={16} /> Histórico
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button onClick={salvarOficial} disabled={grade.length === 0}>
+                <Save size={16} /> Salvar grade oficial
+              </Button>
+              <Button variant="ghost" onClick={clearGrade} disabled={grade.length === 0}>
+                <Trash2 size={16} /> Limpar
+              </Button>
+            </>
           )}
-          <Button onClick={salvarOficial} disabled={grade.length === 0}>
-            <Save size={16} /> Salvar grade oficial
-          </Button>
-          <Button variant="ghost" onClick={clearGrade} disabled={grade.length === 0}>
-            <Trash2 size={16} /> Limpar
-          </Button>
         </div>
       </header>
 
       {msg && <p className="text-xs text-slate-500 dark:text-slate-400">{msg}</p>}
+
+      {mode === "grade" && googleOpen && <GoogleCard course={course} calendar={calendar} />}
 
       {editandoSemestre !== null && (
         <Card className="flex flex-wrap items-center justify-between gap-2 border-blue-300 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/30">
@@ -348,9 +364,14 @@ export function Calendar({
         <div
           className={cn(
             "grid gap-4",
-            mode === "simulador" ? "lg:grid-cols-[380px_1fr]" : "lg:grid-cols-[300px_1fr]",
+            mode === "simulador"
+              ? "lg:grid-cols-[380px_1fr]"
+              : histOpen
+                ? "lg:grid-cols-[minmax(0,1fr)_320px]"
+                : "grid-cols-1",
           )}
         >
+          {mode === "simulador" && (
           <div className="space-y-3">
             <Card>
               <h2 className="mb-2 text-sm font-semibold">Adicionar (arraste a pill)</h2>
@@ -466,9 +487,8 @@ export function Calendar({
               ))}
             </div>
           </Card>
-
-          <GoogleCard course={course} calendar={calendar} />
         </div>
+          )}
 
         <Card className="overflow-x-auto">
           <div className="min-w-[560px]">
@@ -536,20 +556,14 @@ export function Calendar({
             </DroppableGrid>
           </div>
         </Card>
+
+        {mode === "grade" && histOpen && (
+          <Card className="space-y-2">
+            <Historico onOpenGrade={() => onNavigate?.("matriz")} />
+          </Card>
+        )}
         </div>
       </DndContext>
-
-      {mode === "grade" && (
-        <Card className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">Histórico de grades</h2>
-            <Button variant="outline" onClick={() => setHistOpen((v) => !v)}>
-              {histOpen ? "Fechar" : "Abrir"}
-            </Button>
-          </div>
-          {histOpen && <Historico onOpenGrade={() => {}} />}
-        </Card>
-      )}
     </div>
   );
 }

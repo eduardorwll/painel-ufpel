@@ -7,8 +7,13 @@ async function abrirGrade(page: import("@playwright/test").Page) {
   await expect(page.getByRole("heading", { name: "Grade semanal" })).toBeVisible();
 }
 
+async function abrirSimulador(page: import("@playwright/test").Page) {
+  await entrar(page, "Simulador de rematrícula");
+  await expect(page.getByRole("heading", { name: "Simulador de rematrícula" })).toBeVisible();
+}
+
 test("arrasta a disciplina da lista para a grade (dnd-kit)", async ({ page }) => {
-  await abrirGrade(page);
+  await abrirSimulador(page);
 
   const origem = pill(page, "ALGORITMOS E PROGRAMAÇÃO");
   await expect(origem).toBeVisible();
@@ -31,7 +36,7 @@ test("arrasta a disciplina da lista para a grade (dnd-kit)", async ({ page }) =>
 });
 
 test("acusa conflito de horário ao juntar duas disciplinas no mesmo slot", async ({ page }) => {
-  await abrirGrade(page);
+  await abrirSimulador(page);
   const filtro = page.getByPlaceholder(/Filtrar disciplinas/);
 
   // SISTEMAS DISCRETOS e CÁLCULO 1 usam o mesmo slot (SEG/QUA 13:30–15:10).
@@ -86,12 +91,12 @@ test("alterna o tema, troca o provider de IA e persiste após recarregar", async
 });
 
 test("exporta .ics com a aula, o fim do semestre e o início dos exames", async ({ page }) => {
-  await abrirGrade(page);
-
-  const linha = pill(page, "ALGORITMOS E PROGRAMAÇÃO");
-  await expect(linha).toBeVisible();
-  await linha.getByRole("button", { name: "Adicionar", exact: true }).click();
+  await abrirSimulador(page);
+  await page.getByRole("button", { name: "Adicionar", exact: true }).first().click();
   await expect(page.getByText(/^\s*1 disciplina\(s\)/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Grade", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Grade semanal" })).toBeVisible();
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -135,8 +140,8 @@ test("configurações reindexa a base local do chat", async ({ page }) => {
   await expect(page.getByText(/Base reindexada/)).toBeVisible();
 });
 
-test("histórico de grades virou card dentro da Grade", async ({ page }) => {
+test("histórico de grades virou painel lateral na Grade", async ({ page }) => {
   await abrirGrade(page);
-  await page.getByRole("button", { name: "Abrir", exact: true }).click();
+  await page.getByRole("button", { name: "Histórico", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Histórico", exact: true })).toBeVisible();
 });
