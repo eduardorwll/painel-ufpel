@@ -1,0 +1,22 @@
+# Dependências
+node_modules/
+dist/
+dist-ssr/
+.target/
+src-tauri/target/
+src-tauri/gen/
+
+# Grafos de contexto (gerados)
+graft/
+graphify-out/
+
+# Segredos / credenciais locais (NUNCA commitar)
+secrets/
+.env
+.env.local
+*.local
+
+# Logs e caches
+*.log
+.DS_Store
+Thumbs.db
