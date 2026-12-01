@@ -28,6 +28,20 @@ O **Painel UFPel** é um aplicativo **desktop** (Tauri + Vite) que funciona como
 
 ---
 
+## 🚦 Estado atual (MVP)
+
+MVP funcional entregue:
+
+- **Navegador (`bun run dev`)**: roda com **dados de exemplo** embutidos (matriz de CC + turmas/horários reais do portal) — dá para testar tudo sem backend.
+- **Desktop (`bun run tauri dev`)**: o **scraper Rust** busca a página do curso, parseia matriz + turmas e persiste em **SQLite**; há um botão "Atualizar do portal" no Dashboard.
+- **Grade**: drag & drop, escolha de turma multi-curso, conflitos de horário/pré-requisito/créditos.
+- **Notas**: regra 7/3/exame `(média + exame) / 2 ≥ 5`.
+- **Export**: gera `.ics` recorrente (RRULE) até o fim do semestre, com `EXDATE` nos recessos.
+- **Cockpit**: métricas + insights determinísticos + seletor de provider/modelo de IA (opencode go / Gemini).
+- **Testes**: `bun test` (conflitos, regras de nota, ICS) e `cargo test` (parser de horários).
+
+---
+
 ## 🎯 Escopo
 
 | Área | O que faz |
@@ -212,15 +226,15 @@ Detalhes completos em [PRIVACY.md](PRIVACY.md).
 ## 🗺️ Roadmap
 
 - [x] **Fase 0** — Planejamento + scaffold (Tauri + Vite + React) + docs
-- [ ] **Fase 1** — Fundação (layout, sidebar retrátil, tokens)
-- [ ] **Fase 2** — Scraper + dados (SQLite, cache, comandos)
-- [ ] **Fase 3** — Calendário acadêmico
-- [ ] **Fase 4** — Matriz curricular
-- [ ] **Fase 5** — Calendário semanal / grade
-- [ ] **Fase 6** — Disciplinas + ecossistema
-- [ ] **Fase 7–8** — Perfil + notas
-- [ ] **Fase 9** — Export Google Calendar
-- [ ] **Fase 10** — Cockpit
+- [x] **Fase 1** — Fundação (sidebar retrátil Framer Motion, tema, tokens)
+- [x] **Fase 2** — Scraper + SQLite + comandos (primeira passada)
+- [x] **Fase 4** — Matriz curricular (flags, pré-requisitos, progresso)
+- [x] **Fase 5** — Grade semanal (drag & drop + conflitos em tempo real)
+- [x] **Fase 7–8** — Perfil + notas (regra 7/3/exame)
+- [x] **Fase 10** — Cockpit (métricas + insights determinísticos + UI de IA)
+- [~] **Fase 3** — Calendário acadêmico (amostra; parser CRA a endurecer)
+- [~] **Fase 6** — Disciplinas (detalhe ok; ecossistema = próximo)
+- [~] **Fase 9** — Export: ICS pronto; OAuth Google a integrar
 - [ ] **Fase 11** — Polish + lançamento
 
 Plano completo em [`plan.md`](plan.md) e checklist em [`todo.md`](todo.md).

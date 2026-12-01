@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Dark mode por classe (.dark no <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --accent: #0b5cab;
+  --accent-soft: #e6f0fb;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  background: #020617;
+  color: #e2e8f0;
+}
+
+/* Números tabulares em métricas */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar discreta */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.4);
+  border-radius: 999px;
+}

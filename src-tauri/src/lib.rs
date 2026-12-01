@@ -1,14 +1,31 @@
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
+mod commands;
+mod models;
+mod repository;
+mod scraper;
+
+use commands::Db;
+use rusqlite::Connection;
+use std::sync::Mutex;
+use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .setup(|app| {
+            let dir = app.path().app_data_dir().expect("app data dir");
+            std::fs::create_dir_all(&dir).ok();
+            let conn = Connection::open(dir.join("painel.db")).expect("open sqlite");
+            repository::init(&conn).ok();
+            app.manage(Db(Mutex::new(conn)));
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::get_course,
+            commands::scrape_course,
+            commands::get_disciplina,
+            commands::data_status,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

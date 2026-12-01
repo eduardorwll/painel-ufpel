@@ -1,0 +1,79 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import type { TurmaSelecionada } from "../lib/types";
+
+export interface SelfPerception {
+  confianca: number; // 1-5
+  dificuldade: number; // 1-5
+  horas: number; // horas/semana
+  estresse: number; // 1-5
+}
+
+export interface NotaState {
+  disciplinaCodigo: string;
+  periodo: string;
+  nota: number | null;
+  exame: number | null;
+}
+
+interface AppState {
+  theme: "light" | "dark";
+  semestreAtual: number;
+  metaFormatura: number;
+  tetoCreditos: number;
+  selecionadas: TurmaSelecionada[];
+  notas: NotaState[];
+  self: Record<string, SelfPerception>;
+  toggleTheme: () => void;
+  setPerfil: (p: Partial<Pick<AppState, "semestreAtual" | "metaFormatura" | "tetoCreditos">>) => void;
+  addSelecionada: (s: TurmaSelecionada) => void;
+  removeSelecionada: (disciplinaCodigo: string) => void;
+  setTurma: (disciplinaCodigo: string, turmaId: string) => void;
+  clearGrade: () => void;
+  upsertNota: (n: NotaState) => void;
+  setSelf: (codigo: string, v: SelfPerception) => void;
+  reset: () => void;
+}
+
+const initial = {
+  theme: "dark" as const,
+  semestreAtual: 1,
+  metaFormatura: 10,
+  tetoCreditos: 28,
+  selecionadas: [] as TurmaSelecionada[],
+  notas: [] as NotaState[],
+  self: {} as Record<string, SelfPerception>,
+};
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      ...initial,
+      toggleTheme: () => set((s) => ({ theme: s.theme === "dark" ? "light" : "dark" })),
+      setPerfil: (p) => set(p),
+      addSelecionada: (s) =>
+        set((st) => ({
+          selecionadas: [
+            ...st.selecionadas.filter((x) => x.disciplinaCodigo !== s.disciplinaCodigo),
+            s,
+          ],
+        })),
+      removeSelecionada: (codigo) =>
+        set((st) => ({ selecionadas: st.selecionadas.filter((x) => x.disciplinaCodigo !== codigo) })),
+      setTurma: (codigo, turmaId) =>
+        set((st) => ({
+          selecionadas: st.selecionadas.map((x) =>
+            x.disciplinaCodigo === codigo ? { ...x, turmaId } : x,
+          ),
+        })),
+      clearGrade: () => set({ selecionadas: [] }),
+      upsertNota: (n) =>
+        set((st) => ({
+          notas: [...st.notas.filter((x) => x.disciplinaCodigo !== n.disciplinaCodigo), n],
+        })),
+      setSelf: (codigo, v) => set((st) => ({ self: { ...st.self, [codigo]: v } })),
+      reset: () => set({ ...initial }),
+    }),
+    { name: "painel-ufpel" },
+  ),
+);

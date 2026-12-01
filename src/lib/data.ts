@@ -1,0 +1,57 @@
+import { invoke } from "@tauri-apps/api/core";
+import type { Course, Discipline } from "./types";
+import { allDisciplines, findDiscipline, sampleCourse } from "./sample-data";
+
+export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+/**
+ * Camada de dados: usa o backend Tauri quando disponível; caso contrário
+ * (ex.: `bun run dev` no navegador) cai nos dados de exemplo.
+ */
+export async function loadCourse(): Promise<Course> {
+  if (inTauri) {
+    try {
+      const c = await invoke<Course>("get_course");
+      if (c && c.semestres?.length) return c;
+    } catch {
+      /* fallback para sample */
+    }
+  }
+  return sampleCourse;
+}
+
+export async function loadDiscipline(codigo: string): Promise<Discipline | undefined> {
+  if (inTauri) {
+    try {
+      const d = await invoke<Discipline>("get_disciplina", { codigo });
+      if (d) return d;
+    } catch {
+      /* fallback */
+    }
+  }
+  return findDiscipline(sampleCourse, codigo);
+}
+
+export interface DataStatus {
+  hasCourse: boolean;
+  lastScrape: string | null;
+  disciplinas: number;
+}
+
+/** Dispara a varredura do portal (somente no desktop/Tauri). */
+export async function scrapeCourse(): Promise<{ semestres: number; disciplinas: number } | null> {
+  if (!inTauri) return null;
+  const c = await invoke<Course>("scrape_course");
+  const disciplinas =
+    c.semestres.reduce((acc, s) => acc + s.disciplinas.length, 0) +
+    c.optativas.length +
+    c.complementares.length;
+  return { semestres: c.semestres.length, disciplinas };
+}
+
+export async function fetchDataStatus(): Promise<DataStatus | null> {
+  if (!inTauri) return null;
+  return invoke<DataStatus>("data_status");
+}
+
+export { allDisciplines };

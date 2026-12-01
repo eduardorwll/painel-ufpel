@@ -1,0 +1,325 @@
+import {
+  DndContext,
+  type DragEndEvent,
+  PointerSensor,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { Download, GripVertical, Trash2, TriangleAlert } from "lucide-react";
+import { type ReactNode, useMemo, useState } from "react";
+import { Badge, Button, Card, Input, Select } from "../components/ui";
+import { cn } from "../lib/cn";
+import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } from "../lib/grade";
+import { generateICS } from "../lib/ics";
+import { allDisciplines, findDiscipline, sampleCalendar } from "../lib/sample-data";
+import type { Course, Dia } from "../lib/types";
+import { useAppStore } from "../store/app-store";
+
+const DAYS: Dia[] = ["SEG", "TER", "QUA", "QUI", "SEX"];
+const DAY_LABEL: Record<Dia, string> = {
+  SEG: "Seg",
+  TER: "Ter",
+  QUA: "Qua",
+  QUI: "Qui",
+  SEX: "Sex",
+  SAB: "Sáb",
+};
+const START_HOUR = 8;
+const END_HOUR = 19;
+const PX_PER_MIN = 1;
+const GRID_H = (END_HOUR - START_HOUR) * 60;
+const COLORS = [
+  "bg-blue-600",
+  "bg-violet-600",
+  "bg-emerald-600",
+  "bg-amber-600",
+  "bg-rose-600",
+  "bg-cyan-600",
+  "bg-fuchsia-600",
+  "bg-lime-700",
+];
+
+const minutes = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+};
+const topOf = (t: string) => Math.max(0, (minutes(t) - START_HOUR * 60) * PX_PER_MIN);
+const heightOf = (a: string, b: string) => Math.max(22, (minutes(b) - minutes(a)) * PX_PER_MIN);
+
+function DraggableRow({ id, children }: { id: string; children: ReactNode }) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id });
+  const style = transform
+    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` }
+    : undefined;
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={cn(
+        "flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-1.5 dark:border-slate-800 dark:bg-slate-900",
+        isDragging && "opacity-60 shadow-lg",
+      )}
+    >
+      <span
+        {...listeners}
+        {...attributes}
+        className="cursor-grab rounded p-1 text-slate-400 hover:bg-slate-100 active:cursor-grabbing dark:hover:bg-slate-800"
+        title="Arraste para a grade"
+      >
+        <GripVertical size={16} />
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function DroppableGrid({ children }: { children: ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id: "grid" });
+  return (
+    <div
+      ref={setNodeRef}
+      className={cn(
+        "rounded-xl transition",
+        isOver && "ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-950",
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function Calendar({ course }: { course: Course }) {
+  const { selecionadas, addSelecionada, removeSelecionada, setTurma, clearGrade, tetoCreditos } =
+    useAppStore();
+  const [q, setQ] = useState("");
+
+  const grade = resolveGrade(course, selecionadas);
+  const conflitos = computeConflitos(course, selecionadas, { tetoCreditos });
+  const bloqueantes = conflitos.filter((c) => c.severidade === "BLOQUEANTE").length;
+  const creditos = totalCreditos(grade);
+  const carga = cargaHorariaSemanal(grade);
+
+  const hasConflict = (codigo: string) =>
+    conflitos.some((c) => c.tipo === "HORARIO" && (c.a.includes(codigo) || c.b?.includes(codigo)));
+
+  const colorIndex = new Map(grade.map((s, i) => [s.disciplina.codigo, i]));
+
+  const disponiveis = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return allDisciplines(course).filter(
+      (d) =>
+        d.turmas.length > 0 &&
+        (!query || d.nome.toLowerCase().includes(query) || d.codigo.includes(query)),
+    );
+  }, [course, q]);
+
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+
+  function onDragEnd(e: DragEndEvent) {
+    if (e.over?.id !== "grid") return;
+    const d = findDiscipline(course, String(e.active.id));
+    if (d?.turmas[0]) addSelecionada({ disciplinaCodigo: d.codigo, turmaId: d.turmas[0].id });
+  }
+
+  function exportICS() {
+    const events = grade.map((s) => ({
+      uid: `${s.disciplina.codigo}-${s.turma.identificador}`,
+      summary: `${s.disciplina.nome} (${s.turma.identificador})`,
+      description: `Prof.: ${s.turma.professores.map((p) => p.nome).join(", ") || "—"}`,
+      blocks: s.turma.horarios,
+      start: sampleCalendar.inicio,
+      end: sampleCalendar.fim,
+      recessos: sampleCalendar.recessos,
+    }));
+    const ics = generateICS(events);
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "painel-ufpel.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Grade semanal</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            {grade.length} disciplina(s) · {creditos} créditos · {carga}h/semana
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={exportICS} disabled={grade.length === 0}>
+            <Download size={16} /> Exportar .ics
+          </Button>
+          <Button variant="ghost" onClick={clearGrade} disabled={grade.length === 0}>
+            <Trash2 size={16} /> Limpar
+          </Button>
+        </div>
+      </header>
+
+      {conflitos.length > 0 && (
+        <Card className="border-amber-300 bg-amber-50 dark:border-amber-700/50 dark:bg-amber-950/30">
+          <div className="flex items-center gap-2 text-sm font-semibold text-amber-800 dark:text-amber-200">
+            <TriangleAlert size={16} /> {bloqueantes} conflito(s) bloqueante(s) ·{" "}
+            {conflitos.length} aviso(s)
+          </div>
+          <ul className="mt-2 space-y-1">
+            {conflitos.map((c, i) => (
+              <li key={i} className="text-xs text-amber-800 dark:text-amber-200">
+                <Badge tone={c.severidade === "BLOQUEANTE" ? "red" : "amber"}>{c.tipo}</Badge>{" "}
+                {c.mensagem} {c.b ? `(${c.a} ↔ ${c.b})` : ""}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
+        <div className="space-y-3">
+          <Card>
+            <h2 className="mb-2 text-sm font-semibold">Adicionar (arraste)</h2>
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Filtrar disciplinas…"
+              className="mb-2"
+            />
+            <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+              <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                {disponiveis.map((d) => (
+                  <DraggableRow key={d.codigo} id={d.codigo}>
+                    <button
+                      className="min-w-0 flex-1 truncate text-left text-xs"
+                      onClick={() =>
+                        addSelecionada({ disciplinaCodigo: d.codigo, turmaId: d.turmas[0].id })
+                      }
+                      title="Clique para adicionar"
+                    >
+                      {d.nome}
+                    </button>
+                  </DraggableRow>
+                ))}
+              </div>
+            </DndContext>
+          </Card>
+
+          <Card>
+            <h2 className="mb-2 text-sm font-semibold">Minha grade</h2>
+            {grade.length === 0 && (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Nenhuma disciplina selecionada.
+              </p>
+            )}
+            <div className="space-y-2">
+              {grade.map((s) => (
+                <div
+                  key={s.disciplina.codigo}
+                  className="rounded-lg border border-slate-200 p-2 dark:border-slate-800"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-medium">{s.disciplina.nome}</span>
+                    <Button
+                      variant="ghost"
+                      className="px-1.5 py-0.5"
+                      onClick={() => removeSelecionada(s.disciplina.codigo)}
+                      aria-label="Remover"
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  </div>
+                  {s.disciplina.turmas.length > 1 && (
+                    <Select
+                      value={s.turma.id}
+                      onChange={(e) => setTurma(s.disciplina.codigo, e.target.value)}
+                      className="mt-1"
+                    >
+                      {s.disciplina.turmas.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.identificador} ·{" "}
+                          {t.horarios
+                            .map((b) => `${DAY_LABEL[b.dia]} ${b.inicio}`)
+                            .join(" / ")}
+                          {t.cursos.includes("3900") ? "" : " (outro curso)"}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+
+        <Card className="overflow-x-auto">
+          <div className="min-w-[560px]">
+            <div className="flex">
+              <div className="w-12 shrink-0" />
+              {DAYS.map((day) => (
+                <div
+                  key={day}
+                  className="flex-1 border-l border-slate-200 py-1 text-center text-xs font-semibold text-slate-500 dark:border-slate-800 dark:text-slate-400"
+                >
+                  {DAY_LABEL[day]}
+                </div>
+              ))}
+            </div>
+            <DroppableGrid>
+              <div className="flex">
+                <div className="w-12 shrink-0">
+                  {Array.from({ length: END_HOUR - START_HOUR }).map((_, i) => (
+                    <div key={i} className="relative h-[60px] text-[10px] text-slate-400">
+                      <span className="absolute -top-1 right-1">{START_HOUR + i}:00</span>
+                    </div>
+                  ))}
+                </div>
+                {DAYS.map((day) => (
+                  <div
+                    key={day}
+                    className="relative flex-1 border-l border-slate-200 dark:border-slate-800"
+                    style={{ height: GRID_H }}
+                  >
+                    {Array.from({ length: END_HOUR - START_HOUR }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="absolute inset-x-0 border-t border-slate-100 dark:border-slate-800/60"
+                        style={{ top: i * 60 }}
+                      />
+                    ))}
+                    {grade.flatMap((s) =>
+                      s.turma.horarios
+                        .filter((b) => b.dia === day)
+                        .map((b, idx) => {
+                          const color = COLORS[(colorIndex.get(s.disciplina.codigo) ?? 0) % COLORS.length];
+                          return (
+                            <div
+                              key={`${s.disciplina.codigo}-${idx}`}
+                              style={{ top: topOf(b.inicio), height: heightOf(b.inicio, b.fim) }}
+                              className={cn(
+                                "absolute inset-x-1 overflow-hidden rounded-lg px-2 py-1 text-[11px] leading-tight text-white shadow",
+                                color,
+                                hasConflict(s.disciplina.codigo) && "ring-2 ring-rose-300",
+                              )}
+                            >
+                              <div className="truncate font-semibold">{s.disciplina.nome}</div>
+                              <div className="truncate opacity-90">
+                                {s.turma.identificador} · {b.inicio}–{b.fim}
+                              </div>
+                            </div>
+                          );
+                        }),
+                    )}
+                  </div>
+                ))}
+              </div>
+            </DroppableGrid>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
