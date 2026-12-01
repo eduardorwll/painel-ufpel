@@ -127,3 +127,10 @@ test("tema é um interruptor no rodapé da sidebar", async ({ page }) => {
   // Configurações permanece acessível no rodapé (só ícone).
   await expect(page.getByRole("button", { name: "Configurações" })).toBeVisible();
 });
+
+test("configurações reindexa a base local do chat", async ({ page }) => {
+  await entrar(page, "Configurações");
+  await expect(page.getByText("Base local (chat)")).toBeVisible();
+  await page.getByRole("button", { name: "Reindexar base" }).click();
+  await expect(page.getByText(/Base reindexada/)).toBeVisible();
+});

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { Button, Card, Field, Input, Select, Slider } from "../components/ui";
+import { chatGraphStatus, chatReindex, chatStatus, type GraphStatus } from "../lib/chat";
 import { inTauri } from "../lib/data";
 import type { Course } from "../lib/types";
 import { CURSO_SEMESTRES, useAppStore } from "../store/app-store";
@@ -83,6 +84,29 @@ export function Configuracoes({ course }: { course: Course }) {
   const [keyInput, setKeyInput] = useState("");
   const [editingKey, setEditingKey] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [base, setBase] = useState<{ paginas: number | null; grafo: GraphStatus | null }>({
+    paginas: null,
+    grafo: null,
+  });
+
+  useEffect(() => {
+    let alive = true;
+    void chatStatus().then((n) => {
+      if (alive) setBase((b) => ({ ...b, paginas: n }));
+    });
+    void chatGraphStatus().then((g) => {
+      if (alive) setBase((b) => ({ ...b, grafo: g }));
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function reindexarBase() {
+    const n = await chatReindex();
+    setBase((b) => ({ ...b, paginas: n }));
+    setMsg(`Base reindexada: ${n} página(s).`);
+  }
 
   async function refreshStatus() {
     if (!inTauri) return;
@@ -242,6 +266,24 @@ export function Configuracoes({ course }: { course: Course }) {
         </div>
         <Button variant="outline" onClick={toggleTheme}>
           Alternar tema
+        </Button>
+      </Card>
+
+      <Card className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold">Base local (chat)</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Índice de busca da IA e grafo empacotado (gerado em dev/CI).
+          </p>
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Índice: {base.paginas ?? "—"} página(s) · Grafo:{" "}
+          {base.grafo?.available
+            ? `${base.grafo.nodes} nós / ${base.grafo.edges} arestas / ${base.grafo.communities} comunidades`
+            : "não empacotado"}
+        </p>
+        <Button variant="outline" onClick={() => void reindexarBase()}>
+          Reindexar base
         </Button>
       </Card>
 

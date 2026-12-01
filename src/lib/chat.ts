@@ -55,3 +55,21 @@ export async function chatStatus(): Promise<number> {
   if (!inTauri) return 0;
   return invoke<number>("chat_index_status");
 }
+
+export interface GraphStatus {
+  available: boolean;
+  nodes: number;
+  edges: number;
+  communities: number;
+  builtAtCommit?: string;
+}
+
+export async function chatGraphStatus(): Promise<GraphStatus> {
+  if (!inTauri) return { available: false, nodes: 0, edges: 0, communities: 0 };
+  return invoke<GraphStatus>("chat_graph_status");
+}
+
+export async function chatGraphQuery(term: string, limit = 10) {
+  if (!inTauri) return { nodes: [], edges: [] };
+  return invoke<{ nodes: unknown[]; edges: unknown[] }>("chat_graph_query", { term, limit });
+}
