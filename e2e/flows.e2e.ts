@@ -145,3 +145,18 @@ test("histórico de grades virou painel lateral na Grade", async ({ page }) => {
   await page.getByRole("button", { name: "Histórico", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Histórico", exact: true })).toBeVisible();
 });
+
+test("notas: sem presets, seletor de semestre e salvar explícito", async ({ page }) => {
+  await entrar(page, "Notas");
+  await expect(page.getByRole("heading", { name: "Notas" })).toBeVisible();
+
+  // Presets removidos.
+  await expect(page.getByTitle("Nota 7")).toHaveCount(0);
+
+  // Seletor de semestre de referência.
+  await expect(page.getByLabel("Semestre de referência")).toBeVisible();
+
+  await page.getByRole("spinbutton", { name: "Nota de ALGORITMOS E PROGRAMAÇÃO" }).fill("8");
+  await page.getByRole("button", { name: "Salvar notas" }).click();
+  await expect(page.getByText("Notas salvas.")).toBeVisible();
+});

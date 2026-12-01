@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Badge, Button, Card, Input } from "../components/ui";
-import { getGradeOficial, type GradeOficial } from "../lib/data";
+import { Badge, Button, Card, Input, Select } from "../components/ui";
+import { getGradeOficial, saveGradeOficial, type GradeOficial } from "../lib/data";
 import { notaMinimaExame, situacao, type Situacao } from "../lib/grade-rules";
 import { allDisciplines } from "../lib/sample-data";
 import type { Course } from "../lib/types";
@@ -12,24 +12,38 @@ const TONE: Record<Situacao, "slate" | "green" | "amber" | "red"> = {
   EXAME: "amber",
   REPROVADO: "red",
 };
-const PRESETS = [7, 6, 5, 4, 3];
+
+type Linha = { nota: number | null; exame: number | null };
 
 export function Grades({ course }: { course: Course }) {
   const { notas, upsertNota, semestreAtual: semestreRaw } = useAppStore();
   const semestreAtual = Math.min(semestreRaw, course.semestres.length || 1);
-  const notaMap = useMemo(() => new Map(notas.map((n) => [n.disciplinaCodigo, n])), [notas]);
+  const total = course.semestres.length || 1;
+
+  const [semestreRef, setSemestreRef] = useState(semestreAtual);
   const [oficial, setOficial] = useState<GradeOficial | null>(null);
+  const [draft, setDraft] = useState<Record<string, Linha>>({});
   const [showReport, setShowReport] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
-    getGradeOficial(semestreAtual).then((g) => {
-      if (alive) setOficial(g);
+    void getGradeOficial(semestreRef).then((g) => {
+      if (!alive) return;
+      setOficial(g);
+      const base: Record<string, Linha> = {};
+      if (semestreRef === semestreAtual) {
+        for (const n of notas) base[n.disciplinaCodigo] = { nota: n.nota, exame: n.exame };
+      }
+      for (const n of g?.notas ?? []) {
+        base[n.disciplinaCodigo] = { nota: n.nota, exame: n.exame };
+      }
+      setDraft(base);
     });
     return () => {
       alive = false;
     };
-  }, [semestreAtual]);
+  }, [semestreRef, semestreAtual, notas]);
 
   const disciplinas = useMemo(() => {
     const all = allDisciplines(course);
@@ -37,23 +51,52 @@ export function Grades({ course }: { course: Course }) {
       const codes = new Set(oficial.itens.map((i) => i.disciplinaCodigo));
       return all.filter((d) => codes.has(d.codigo));
     }
-    const s = course.semestres.find((x) => x.numero === semestreAtual);
+    const s = course.semestres.find((x) => x.numero === semestreRef);
     const base = s ? s.disciplinas : course.semestres.flatMap((x) => x.disciplinas);
     return all.filter((d) => [...base, ...course.optativas].some((x) => x.codigo === d.codigo));
-  }, [course, semestreAtual, oficial]);
+  }, [course, semestreRef, oficial]);
+
+  const linha = (codigo: string): Linha => draft[codigo] ?? { nota: null, exame: null };
 
   const report = disciplinas.map((d) => {
-    const n = notaMap.get(d.codigo);
-    return { nome: d.nome, st: situacao(n?.nota ?? null, n?.exame ?? null), nota: n?.nota ?? null };
+    const n = linha(d.codigo);
+    return { nome: d.nome, st: situacao(n.nota, n.exame), nota: n.nota };
   });
   const foco = report.filter((r) => r.st === "EXAME" || r.st === "REPROVADO");
+
+  function editar(codigo: string, patch: Partial<Linha>) {
+    setDraft((d) => ({ ...d, [codigo]: { ...linha(codigo), ...patch } }));
+  }
+
+  async function salvarNotas() {
+    const passado = semestreRef < semestreAtual;
+    if (passado && !window.confirm(`Salvar notas do ${semestreRef}º semestre?`)) return;
+
+    const notasReg = Object.entries(draft).map(([disciplinaCodigo, v]) => ({
+      disciplinaCodigo,
+      periodo: "2026/2",
+      nota: v.nota,
+      exame: v.exame,
+    }));
+
+    if (semestreRef === semestreAtual) {
+      for (const n of notasReg) upsertNota(n);
+      if (oficial) await saveGradeOficial(semestreRef, oficial.itens, notasReg);
+      setMsg("Notas salvas.");
+      return;
+    }
+
+    const r = oficial ? await saveGradeOficial(semestreRef, oficial.itens, notasReg) : null;
+    setMsg(r ? "Notas do semestre salvas." : "Salvar semestre passado está disponível no desktop.");
+  }
 
   return (
     <div className="space-y-4">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Notas</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Semestre {semestreAtual} · regra: ≥7 aprovado · &lt;3 reprovado · senão exame (média ≥5)
+          Semestre {semestreRef} de {total} · aprovado a partir de 7 · reprovado abaixo de 3 ·
+          entre 3 e 7 vai para exame (média ≥ 5).
         </p>
         {!oficial && (
           <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
@@ -61,6 +104,35 @@ export function Grades({ course }: { course: Course }) {
           </p>
         )}
       </header>
+
+      <Card className="flex flex-wrap items-end justify-between gap-2">
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Semestre de referência
+          </span>
+          <Select
+            value={semestreRef}
+            onChange={(e) => setSemestreRef(Number(e.target.value))}
+            className="w-56"
+          >
+            {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>
+                {n}º semestre{n === semestreAtual ? " (atual)" : n < semestreAtual ? " (passado)" : ""}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setShowReport((v) => !v)} disabled={disciplinas.length === 0}>
+            Calcular
+          </Button>
+          <Button onClick={() => void salvarNotas()} disabled={Object.keys(draft).length === 0}>
+            Salvar notas
+          </Button>
+        </div>
+      </Card>
+
+      {msg && <p className="text-xs text-slate-500 dark:text-slate-400">{msg}</p>}
 
       <Card>
         {disciplinas.length === 0 && (
@@ -70,8 +142,8 @@ export function Grades({ course }: { course: Course }) {
         )}
         <div className="space-y-2">
           {disciplinas.map((d) => {
-            const n = notaMap.get(d.codigo);
-            const st = situacao(n?.nota ?? null, n?.exame ?? null);
+            const n = linha(d.codigo);
+            const st = situacao(n.nota, n.exame);
             return (
               <div
                 key={d.codigo}
@@ -82,7 +154,7 @@ export function Grades({ course }: { course: Course }) {
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <span className="tnum">{d.codigo}</span>
                     <Badge tone={TONE[st]}>{st}</Badge>
-                    {st === "EXAME" && n?.nota != null && (
+                    {st === "EXAME" && n.nota != null && (
                       <span>precisa ≥ {notaMinimaExame(n.nota).toFixed(1)} no exame</span>
                     )}
                   </div>
@@ -95,13 +167,10 @@ export function Grades({ course }: { course: Course }) {
                     step={0.1}
                     placeholder="nota"
                     aria-label={`Nota de ${d.nome}`}
-                    value={n?.nota ?? ""}
+                    value={n.nota ?? ""}
                     onChange={(e) =>
-                      upsertNota({
-                        disciplinaCodigo: d.codigo,
-                        periodo: "2026/2",
+                      editar(d.codigo, {
                         nota: e.target.value === "" ? null : Number(e.target.value),
-                        exame: n?.exame ?? null,
                       })
                     }
                     className="w-20"
@@ -113,48 +182,20 @@ export function Grades({ course }: { course: Course }) {
                     step={0.1}
                     placeholder="exame"
                     aria-label={`Exame de ${d.nome}`}
-                    value={n?.exame ?? ""}
+                    value={n.exame ?? ""}
                     onChange={(e) =>
-                      upsertNota({
-                        disciplinaCodigo: d.codigo,
-                        periodo: "2026/2",
-                        nota: n?.nota ?? null,
+                      editar(d.codigo, {
                         exame: e.target.value === "" ? null : Number(e.target.value),
                       })
                     }
                     className="w-20"
                   />
-                  <div className="flex gap-1">
-                    {PRESETS.map((p) => (
-                      <button
-                        key={p}
-                        onClick={() =>
-                          upsertNota({
-                            disciplinaCodigo: d.codigo,
-                            periodo: "2026/2",
-                            nota: p,
-                            exame: n?.exame ?? null,
-                          })
-                        }
-                        className="rounded-md border border-slate-300 px-1.5 py-0.5 text-xs text-slate-600 transition hover:bg-slate-100 active:scale-[0.95] dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                        title={`Nota ${p}`}
-                      >
-                        {p}
-                      </button>
-                    ))}
-                  </div>
                 </div>
               </div>
             );
           })}
         </div>
       </Card>
-
-      <div className="flex justify-end">
-        <Button onClick={() => setShowReport((v) => !v)} disabled={disciplinas.length === 0}>
-          Calcular
-        </Button>
-      </div>
 
       {showReport && (
         <div data-testid="relatorio">
