@@ -5,6 +5,17 @@ Todas as mudanças relevantes do **e-UFPEL** são registradas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.1.2] — 2026-12-01
+
+### Adicionado
+- **Scraper real de professor** (Lattes/projetos/disciplinas) + **índice dinâmico de anos** do calendário.
+- **Persistência em SQLite** (espelho) + **backup/restore** JSON.
+- Sidebar **responsivo** (colapsa em telas < 900px), foco visível e `prefers-reduced-motion`.
+- **CI de testes** (build + `bun test` + `cargo test`).
+
+### Corrigido
+- Instaladores agora refletem o código mais recente.
+
 ## [0.1.1] — 2026-12-01
 
 ### Adicionado

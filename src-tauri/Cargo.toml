@@ -1,6 +1,6 @@
 [package]
 name = "painel-ufpel"
-version = "0.1.0"
+version = "0.1.2"
 description = "Painel UFPel — Central de Controle do Estudante (Ciência da Computação)"
 authors = ["eduardorwll"]
 edition = "2024"
