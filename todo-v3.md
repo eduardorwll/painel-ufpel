@@ -84,7 +84,7 @@
   - Verify: Playwright.
 - [ ] **E4 · grafo no CI** (bloqueado: exige secret `OPENCODE_API_KEY`; sem ele o passo não roda) — release roda `indexar-base.sh` (chave em secret) e falha se o grafo
       não for gerado.
-- [ ] **E5 · scrapers sob demanda no chat** — busca local vazia → pede permissão → dispara o
+- [x] **E5 · scrapers sob demanda no chat** — busca local vazia → pede permissão → dispara o
       módulo scraper → reindexa.
 
 ## Riscos / bloqueios

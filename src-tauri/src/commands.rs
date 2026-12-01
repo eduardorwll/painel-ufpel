@@ -661,3 +661,26 @@ pub async fn chat_ask(
         }),
     }
 }
+
+
+/// Scrape sob demanda disparado pelo chat: atualiza o curso configurado e reindexa.
+#[tauri::command]
+pub async fn chat_refresh(db: State<'_, Db>) -> Result<usize, String> {
+    let html = scraper::fetch_course_html().await.map_err(|e| e.to_string())?;
+    let turmas = scraper::parse_course_turmas(&html);
+    let course = scraper::parse_course(&html, turmas);
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    repository::save_course(&conn, &course).map_err(|e| e.to_string())?;
+    let json = serde_json::to_string(&course).map_err(|e| e.to_string())?;
+    scraper_core::put(
+        &conn,
+        "https://institucional.ufpel.edu.br/cursos/cod/3900",
+        "cursos",
+        "3900",
+        &json,
+        scraper_core::now_secs(),
+    )
+    .map_err(|e| e.to_string())?;
+    chat_index::ensure_fresh(&conn).map_err(|e| e.to_string())?;
+    chat_index::count(&conn).map(|n| n as usize).map_err(|e| e.to_string())
+}

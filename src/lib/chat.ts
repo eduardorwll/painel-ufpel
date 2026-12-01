@@ -73,3 +73,8 @@ export async function chatGraphQuery(term: string, limit = 10) {
   if (!inTauri) return { nodes: [], edges: [] };
   return invoke<{ nodes: unknown[]; edges: unknown[] }>("chat_graph_query", { term, limit });
 }
+
+export async function chatRefresh(): Promise<number> {
+  if (!inTauri) return 0;
+  return invoke<number>("chat_refresh");
+}

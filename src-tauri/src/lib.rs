@@ -56,6 +56,7 @@ pub fn run() {
             commands::chat_index_status,
             commands::chat_graph_status,
             commands::chat_graph_query,
+            commands::chat_refresh,
             commands::chat_ask,
             commands::scrape_course,
             commands::get_disciplina,

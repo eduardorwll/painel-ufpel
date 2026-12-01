@@ -28,3 +28,15 @@ test("chat: busca na base, permissão para alterar e desfazer", async ({ page })
     .click();
   await expect(page.getByTestId("chat-history")).toBeVisible();
 });
+
+test("chat busca no portal sob demanda (com permissão)", async ({ page }) => {
+  await entrar(page);
+  await page.getByRole("button", { name: "Abrir assistente" }).click();
+  await page.getByRole("textbox", { name: "Mensagem" }).fill("zzzznaoexiste");
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByText(/Ative a permissão/)).toBeVisible();
+
+  await page.getByRole("checkbox", { name: "Permitir alterações" }).check();
+  await page.getByRole("button", { name: "Buscar no portal" }).click();
+  await expect(page.getByText(/Dados do portal atualizados/)).toBeVisible();
+});

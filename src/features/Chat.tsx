@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bot, History, RotateCcw, Send, ShieldCheck, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../components/ui";
-import { chatAsk, type ChatHit } from "../lib/chat";
+import { chatAsk, chatRefresh, type ChatHit } from "../lib/chat";
 import { allDisciplines, findDiscipline } from "../lib/sample-data";
 import { useAppStore } from "../store/app-store";
 import type { Course } from "../lib/types";
@@ -37,6 +37,7 @@ export function Chat({ course }: { course: Course }) {
   const addSelecionada = useAppStore((s) => s.addSelecionada);
   const removeSelecionada = useAppStore((s) => s.removeSelecionada);
   const fim = useRef<HTMLDivElement>(null);
+  const ultima = [...msgs].reverse().find((m) => m.role === "user")?.text;
 
   useEffect(() => {
     localStorage.setItem(HIST_KEY, JSON.stringify(msgs.slice(-60)));
@@ -54,6 +55,25 @@ export function Chat({ course }: { course: Course }) {
       setMsgs((m) => [...m, { role: "assistant", text: r.answer, hits: r.hits, usedAi: r.usedAi }]);
     } catch (e) {
       setMsgs((m) => [...m, { role: "assistant", text: `Erro: ${String(e)}` }]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Scrape sob demanda: só com permissão; atualiza o portal e reindexa. */
+  async function atualizarPortal() {
+    if (!permitir || !ultima || busy) return;
+    setBusy(true);
+    try {
+      const n = await chatRefresh();
+      setMsgs((m) => [
+        ...m,
+        { role: "assistant", text: `Dados do portal atualizados (${n} página(s)).` },
+      ]);
+      const r = await chatAsk(ultima);
+      setMsgs((m) => [...m, { role: "assistant", text: r.answer, hits: r.hits, usedAi: r.usedAi }]);
+    } catch (e) {
+      setMsgs((m) => [...m, { role: "assistant", text: `Erro ao atualizar: ${String(e)}` }]);
     } finally {
       setBusy(false);
     }
@@ -183,6 +203,23 @@ export function Chat({ course }: { course: Course }) {
                         <p className="text-[10px] uppercase tracking-wide text-slate-400">
                           base local (sem IA)
                         </p>
+                      )}
+                      {m.role === "assistant" && m.hits && m.hits.length === 0 && (
+                        <div className="rounded-xl border border-dashed border-slate-300 p-2 text-[11px] dark:border-slate-700">
+                          {permitir ? (
+                            <Button
+                              variant="outline"
+                              className="px-2 py-0.5 text-[11px]"
+                              onClick={() => void atualizarPortal()}
+                            >
+                              Buscar no portal
+                            </Button>
+                          ) : (
+                            <span className="text-slate-500">
+                              Ative a permissão para buscar no portal.
+                            </span>
+                          )}
+                        </div>
                       )}
                       {m.hits?.map((h) => (
                         <div
