@@ -29,7 +29,8 @@
 | `config` | endpoints corretos + limpar cache + config de GC | `scraper-core`, `ai-config` |
 | `dashboard` | repaginado + botões por módulo scraper | todos os scrapers |
 | `navigation` | sidebar reorganizada (rodapé config+tema, categorias) | — |
-| `ia-chat` | chat flutuante (permissão/desfazer) + índice local + scrapers | todos os scrapers, `graft/prowl/graphify` |
+| `ia-chat` | chat flutuante (permissão/desfazer) + índice local + scrapers | todos os scrapers |
+| `chat-graph` | grafo do graphify **empacotado** (dev/CI) consultado pelo chat | `ia-chat`, assets |
 
 **Ordem de build (sem ciclos):**
 
@@ -41,7 +42,8 @@ scraper-core
        ├─ grade · notas (não dependem de scraper, exceto histórico)
        └─ config (limpar cache / GC)
   └─ navigation (paralelo, só UI)
-  └─ ia-chat (por último: consome scrapers + índice)
+  └─ ia-chat (consome scrapers + índice)
+       └─ chat-graph (grafo empacotado + enriquecimento do prompt)
 ```
 
 ---
@@ -209,3 +211,67 @@ Ver [`todo-v3.md`](file:///home/eduardorwll/Projects/Sandbox/src/painel-ufpel/to
 Este documento é o **planejamento final**. A checklist de execução (tarefas discretas com passos
 e evidências) só será escrita **após a confirmação do dono** sobre este plano e sobre as 4 open
 questions.
+
+---
+
+## 7. Extensão — grafo em runtime (ADR-001)
+
+> Decisão: [`docs/decisions/0001-graph-runtime.md`](file:///home/eduardorwll/Projects/Sandbox/src/painel-ufpel/docs/decisions/0001-graph-runtime.md).
+> **Nenhuma CLI roda em runtime**: o grafo é gerado em dev/CI e empacotado como asset.
+
+```mermaid
+flowchart LR
+    accTitle: Grafo empacotado (dev/CI)
+    accDescr: O graphify roda em dev/CI, o graph.json vira asset e o app o carrega em memoria para enriquecer o chat.
+
+    dev["indexar-base.sh<br/>(dev/CI, OpenCode Go)"] --> gjson["graph.json"]
+    gjson --> asset["src-tauri/assets/graph.json"]
+    asset --> loader["loader lazy (graph_context)"]
+    loader --> chat["chat_ask<br/>SQLite + 1 hop"]
+```
+
+### 7.1 Contratos
+
+```ts
+chat_graph_status() -> {
+  available: boolean, nodes: number, edges: number, communities: number, generatedAt?: string
+}
+chat_graph_query(term: string, limit?: number) -> {
+  nodes: GraphNode[], edges: GraphEdge[]
+}
+GraphNode { id, label, kind?, community? }
+GraphEdge { from, to, rel }
+```
+
+- `chat_ask` passa a montar o contexto com **SQLite (`chat_index`) + vizinhos (1 hop) do grafo**
+  para os nós casados; se o grafo não existir, cai no comportamento atual (sem quebrar).
+- `chat_search` continua só no SQLite (busca textual); o grafo é usado apenas na resposta.
+
+### 7.2 Indexação automática (já implementada)
+
+- `scraper_core::put` incrementa `scraped_version`; `chat_index::ensure_fresh` reindexa **só se a
+  versão mudou**, chamado por `chat_ask`/`chat_search`.
+- O **grafo** tem ciclo de vida separado: regenerado no script de dev/CI (`indexar-base.sh`) e
+  empacotado; o app apenas o carrega.
+
+### 7.3 Tarefas
+
+- **E1 · empacotar + carregar o grafo** — `scripts/empacotar-grafo.sh` copia `graph.json` para
+  `src-tauri/assets/graph.json`; `tauri.conf.json` inclui o recurso; `graph_context.rs` carrega
+  (lazy) e `chat_graph_status` reporta.
+  - Verify: `cargo test` (loader com fixture pequena) + `bun run build`.
+  - Files: `scripts/empacotar-grafo.sh`, `src-tauri/assets/graph.json`, `src-tauri/src/graph_context.rs`.
+- **E2 · consulta + enriquecimento** — `chat_graph_query` (busca por label/id, 1 hop) e
+  `chat_ask` incluindo os vizinhos no prompt; função pura `enrich_prompt` testada.
+  - Verify: `cargo test` + teste de `chat_ask` sem chave (fallback local).
+  - Deps: E1 · Files: `graph_context.rs`, `commands.rs`.
+- **E3 · "Reindexar base"** — botão em Configurações chama `chat_reindex` e atualiza o status do
+  grafo; feedback humanizado.
+  - Verify: Playwright (clica, vê status).
+  - Deps: E1 · Files: `src/features/Configuracoes.tsx`, `src/lib/chat.ts`.
+- **E4 · regenerar no CI** — passo no workflow de release que roda `indexar-base.sh` e falha se o
+  grafo não for gerado (com chave no secret).
+  - Deps: E1 · Files: `.github/workflows/release.yml`.
+- **E5 · scrapers sob demanda no chat** — quando a busca local não acha, o chat **pede permissão**
+  e dispara o módulo scraper correspondente em background, então reindexa.
+  - Deps: E3 · Files: `commands.rs`, `Chat.tsx`.

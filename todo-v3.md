@@ -65,8 +65,27 @@
 - [ ] **D2 · `ia-chat` (MVP ✅ — falta on-demand + frescor)** — botão flutuante, painel, histórico em cache, **permissão booleana**, **desfazer**, busca local (`chat_index`) e `chat_ask` (IA quando há chave; fallback local sem chave).
   - Verify: Playwright `e2e/chat.e2e.ts` (abrir, buscar, permissão, adicionar, desfazer, histórico) + 5 testes Rust.
   - **Frescor automático ✅**: cada scrape incrementa `scraped_version`; `chat_ask`/`chat_search` chamam `ensure_fresh` (reindexa só quando a base mudou).
-  - Pendente: scrapers sob demanda a partir do chat.
+  - Pendente: scrapers sob demanda a partir do chat (**E5**).
 - [ ] **Checkpoint D** — chat responde da base, pede permissão, aplica e desfaz.
+
+## Fase E — Grafo empacotado (ADR-001)
+
+> Decisão: [`docs/decisions/0001-graph-runtime.md`](file:///home/eduardorwll/Projects/Sandbox/src/painel-ufpel/docs/decisions/0001-graph-runtime.md).
+> Nenhuma CLI em runtime: o graphify roda em dev/CI e o `graph.json` é empacotado.
+
+- [ ] **E1 · empacotar + carregar o grafo** — `scripts/empacotar-grafo.sh` (copia `graph.json` para
+      `src-tauri/assets/graph.json`), recurso no `tauri.conf.json`, loader lazy em `graph_context.rs`
+      e comando `chat_graph_status`.
+  - Verify: `cargo test` (fixture pequena) + `bun run build`.
+- [ ] **E2 · consulta + enriquecimento** — `chat_graph_query` (label/id, 1 hop) e `chat_ask`
+      incluindo vizinhos no prompt; `enrich_prompt` puro e testado.
+  - Verify: `cargo test`.
+- [ ] **E3 · botão "Reindexar base"** — Configurações chama `chat_reindex` e atualiza o status.
+  - Verify: Playwright.
+- [ ] **E4 · grafo no CI** — release roda `indexar-base.sh` (chave em secret) e falha se o grafo
+      não for gerado.
+- [ ] **E5 · scrapers sob demanda no chat** — busca local vazia → pede permissão → dispara o
+      módulo scraper → reindexa.
 
 ## Riscos / bloqueios
 
