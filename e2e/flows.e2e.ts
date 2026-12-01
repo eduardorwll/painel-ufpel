@@ -116,3 +116,14 @@ test("exporta .ics com a aula, o fim do semestre e o início dos exames", async 
   expect(ics).toContain("SUMMARY:Início dos exames");
   expect(ics).toContain("DTSTART;VALUE=DATE:20261214");
 });
+
+test("tema é um interruptor no rodapé da sidebar", async ({ page }) => {
+  await entrar(page);
+  const sw = page.getByRole("switch", { name: "Tema" });
+  await expect(sw).toBeVisible();
+  const antes = await sw.getAttribute("aria-checked");
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", antes === "true" ? "false" : "true");
+  // Configurações permanece acessível no rodapé (só ícone).
+  await expect(page.getByRole("button", { name: "Configurações" })).toBeVisible();
+});

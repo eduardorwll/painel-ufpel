@@ -30,7 +30,6 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "matriz", label: "Simulador de rematrícula", icon: Table2 },
   { id: "grade", label: "Grade", icon: CalendarDays },
-  { id: "config", label: "Configurações", icon: Settings },
   { id: "notas", label: "Notas", icon: GraduationCap },
   { id: "historico", label: "Histórico", icon: History },
   { id: "cockpit", label: "Cockpit", icon: Gauge },
@@ -99,13 +98,56 @@ export function Sidebar({ active, onChange, collapsed, onToggle, theme, onToggle
         })}
       </nav>
 
-      <div className="border-t border-slate-200 p-2 dark:border-slate-800">
+      <div className="space-y-1 border-t border-slate-200 p-2 dark:border-slate-800">
         <button
-          onClick={onToggleTheme}
-          className="flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 active:scale-[0.98] dark:text-slate-300 dark:hover:bg-slate-800"
+          onClick={() => onChange("config")}
+          aria-label="Configurações"
+          title="Configurações"
+          className={cn(
+            "flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition active:scale-[0.98]",
+            collapsed && "justify-center px-0",
+            active === "config"
+              ? "bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200"
+              : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+          )}
         >
-          {theme === "dark" ? <Sun size={18} className="shrink-0" /> : <Moon size={18} className="shrink-0" />}
+          <Settings size={18} className="shrink-0" />
+          {!collapsed && <span className="truncate">Configurações</span>}
+        </button>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={theme === "dark"}
+          aria-label="Tema"
+          title={theme === "dark" ? "Tema escuro" : "Tema claro"}
+          onClick={onToggleTheme}
+          className={cn(
+            "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 active:scale-[0.98] dark:text-slate-300 dark:hover:bg-slate-800",
+            collapsed && "justify-center px-0",
+          )}
+        >
+          {theme === "dark" ? (
+            <Moon size={18} className="shrink-0" />
+          ) : (
+            <Sun size={18} className="shrink-0" />
+          )}
           {!collapsed && <span className="truncate">Tema</span>}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "relative ml-auto h-5 w-9 shrink-0 rounded-full transition-colors",
+              theme === "dark" ? "bg-[#00408f]" : "bg-slate-300 dark:bg-slate-700",
+              collapsed && "ml-0",
+            )}
+          >
+            <span
+              className={cn(
+                "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform duration-200 ease-out",
+                theme === "dark" ? "translate-x-[18px]" : "translate-x-0.5",
+              )}
+            />
+          </span>
         </button>
       </div>
     </motion.aside>
