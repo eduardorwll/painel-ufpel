@@ -235,7 +235,7 @@ Detalhes completos em [PRIVACY.md](PRIVACY.md).
 - [x] **Fase 5** — Grade semanal (drag & drop + conflitos em tempo real)
 - [x] **Fase 7–8** — Perfil + notas (regra 7/3/exame)
 - [x] **Fase 10** — Cockpit (métricas + insights determinísticos + UI de IA)
-- [~] **Fase 3** — Calendário acadêmico (amostra; parser CRA a endurecer)
+- [x] **Fase 3** — Calendário acadêmico (parser CRA + recessos no export)
 - [~] **Fase 6** — Disciplinas (detalhe ok; ecossistema = próximo)
 - [x] **Fase 9** — Export: ICS + OAuth Google (código pronto)
 - [ ] **Fase 11** — Polish + lançamento

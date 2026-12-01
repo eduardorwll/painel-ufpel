@@ -13,8 +13,8 @@ import { Badge, Button, Card, Input, Select } from "../components/ui";
 import { cn } from "../lib/cn";
 import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } from "../lib/grade";
 import { generateICS } from "../lib/ics";
-import { findDiscipline, sampleCalendar } from "../lib/sample-data";
-import type { Course, Dia, Discipline } from "../lib/types";
+import { findDiscipline } from "../lib/sample-data";
+import type { AcademicCalendar, Course, Dia, Discipline } from "../lib/types";
 import { useAppStore } from "../store/app-store";
 import { GoogleCard } from "./Google";
 
@@ -126,7 +126,7 @@ function Group({
   );
 }
 
-export function Calendar({ course }: { course: Course }) {
+export function Calendar({ course, calendar }: { course: Course; calendar: AcademicCalendar }) {
   const { selecionadas, addSelecionada, removeSelecionada, setTurma, clearGrade, tetoCreditos } =
     useAppStore();
   const [q, setQ] = useState("");
@@ -174,9 +174,9 @@ export function Calendar({ course }: { course: Course }) {
       summary: `${s.disciplina.nome} (${s.turma.identificador})`,
       description: `Prof.: ${s.turma.professores.map((p) => p.nome).join(", ") || "—"}`,
       blocks: s.turma.horarios,
-      start: sampleCalendar.inicio,
-      end: sampleCalendar.fim,
-      recessos: sampleCalendar.recessos,
+      start: calendar.inicio,
+      end: calendar.fim,
+      recessos: calendar.recessos,
     }));
     const ics = generateICS(events);
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
@@ -289,7 +289,7 @@ export function Calendar({ course }: { course: Course }) {
             </div>
           </Card>
 
-          <GoogleCard course={course} />
+          <GoogleCard course={course} calendar={calendar} />
         </div>
 
         <Card className="overflow-x-auto">

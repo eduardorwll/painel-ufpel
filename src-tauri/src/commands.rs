@@ -1,5 +1,5 @@
-use crate::models::{Course, Discipline};
-use crate::{repository, scraper};
+use crate::models::{AcademicCalendar, Course, Discipline};
+use crate::{calendario, repository, scraper};
 use rusqlite::Connection;
 use serde::Serialize;
 use std::sync::Mutex;
@@ -70,4 +70,42 @@ pub fn data_status(db: State<'_, Db>) -> Result<DataStatus, String> {
         last_scrape,
         disciplinas,
     })
+}
+
+#[tauri::command]
+pub async fn get_calendario(
+    db: State<'_, Db>,
+    ano: Option<i32>,
+) -> Result<AcademicCalendar, String> {
+    let ano = ano.unwrap_or(2026);
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        if let Some(cal) = repository::load_calendar(&conn) {
+            if cal.ano == ano {
+                return Ok(cal);
+            }
+        }
+    }
+    let html = calendario::fetch_calendar_html(ano)
+        .await
+        .map_err(|e| e.to_string())?;
+    let cal = calendario::parse_calendar(&html, ano);
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        repository::save_calendar(&conn, &cal).map_err(|e| e.to_string())?;
+    }
+    Ok(cal)
+}
+
+#[tauri::command]
+pub async fn scrape_calendario(db: State<'_, Db>, ano: i32) -> Result<AcademicCalendar, String> {
+    let html = calendario::fetch_calendar_html(ano)
+        .await
+        .map_err(|e| e.to_string())?;
+    let cal = calendario::parse_calendar(&html, ano);
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        repository::save_calendar(&conn, &cal).map_err(|e| e.to_string())?;
+    }
+    Ok(cal)
 }

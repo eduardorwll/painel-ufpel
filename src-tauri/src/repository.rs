@@ -1,4 +1,4 @@
-use crate::models::{Course, Discipline};
+use crate::models::{AcademicCalendar, Course, Discipline};
 use rusqlite::{params, Connection};
 
 pub fn init(conn: &Connection) -> rusqlite::Result<()> {
@@ -57,4 +57,21 @@ pub fn load_discipline(conn: &Connection, codigo: &str) -> Option<Discipline> {
 pub fn last_scrape(conn: &Connection) -> Option<String> {
     let mut stmt = conn.prepare("SELECT value FROM meta WHERE key = 'last_scrape'").ok()?;
     stmt.query_row([], |r| r.get(0)).ok()
+}
+
+pub fn save_calendar(conn: &Connection, cal: &AcademicCalendar) -> rusqlite::Result<()> {
+    let json = serde_json::to_string(cal).unwrap_or_default();
+    conn.execute(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('calendar', ?1)",
+        params![json],
+    )?;
+    Ok(())
+}
+
+pub fn load_calendar(conn: &Connection) -> Option<AcademicCalendar> {
+    let mut stmt = conn
+        .prepare("SELECT value FROM meta WHERE key = 'calendar'")
+        .ok()?;
+    let json: Option<String> = stmt.query_row([], |r| r.get(0)).ok();
+    json.and_then(|j| serde_json::from_str(&j).ok())
 }

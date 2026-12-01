@@ -1,6 +1,5 @@
-import type { Course, Dia, TurmaSelecionada } from "./types";
+import type { AcademicCalendar, Course, Dia, TurmaSelecionada } from "./types";
 import { resolveGrade } from "./grade";
-import { sampleCalendar } from "./sample-data";
 
 const BYDAY: Record<Dia, string> = {
   SEG: "MO",
@@ -42,13 +41,14 @@ export interface GoogleEventInput {
 export function buildGoogleEvents(
   course: Course,
   selecionadas: TurmaSelecionada[],
+  calendar: AcademicCalendar,
 ): GoogleEventInput[] {
   const grade = resolveGrade(course, selecionadas);
-  const until = sampleCalendar.fim.replace(/-/g, "");
+  const until = calendar.fim.replace(/-/g, "");
   const out: GoogleEventInput[] = [];
   for (const s of grade) {
     for (const b of s.turma.horarios) {
-      const d = firstWeekday(parseISO(sampleCalendar.inicio), WEEKDAY[b.dia]);
+      const d = firstWeekday(parseISO(calendar.inicio), WEEKDAY[b.dia]);
       out.push({
         summary: `${s.disciplina.nome} (${s.turma.identificador})`,
         description: `Prof.: ${s.turma.professores.map((p) => p.nome).join(", ") || "—"}`,

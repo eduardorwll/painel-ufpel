@@ -38,10 +38,12 @@
 - [ ] Validar fluxo interativo (consentimento no navegador + keyring) no desktop
 - **Verify:** `cargo test` (PKCE/URL/parse) ✓ · teste manual do consentimento
 
-### Fase 3 — Calendário acadêmico (CRA)
-- [ ] Parser do **índice dinâmico** de anos (MVP fixo em 2026)
-- [ ] Recessos/dias letivos/fim de semestre alimentando o export
-- **Verify:** `cargo test` com fixture; `.ics` com `EXDATE` correto
+### Fase 3 — Calendário acadêmico (CRA) — concluído (MVP 2026)
+- [x] Parser do widget CRA (`cobalto-calendario`) para o ano
+- [x] Recessos + início/fim do semestre (alvo 2026/2) alimentando o export (`.ics` EXDATE + Google)
+- [x] Cache no SQLite + comandos `get_calendario` / `scrape_calendario`
+- [ ] Índice dinâmico de anos (seletor de ano) — reservado
+- **Verify:** `cargo test` (fixture do calendário) ✓
 
 ### Fase 6 — Ecossistema do portal
 - [ ] **F33** Página do professor (disciplinas/projetos/Lattes)

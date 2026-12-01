@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Course, Discipline } from "./types";
-import { allDisciplines, findDiscipline, sampleCourse } from "./sample-data";
+import type { AcademicCalendar, Course, Discipline } from "./types";
+import { allDisciplines, findDiscipline, sampleCalendar, sampleCourse } from "./sample-data";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -30,6 +30,19 @@ export async function loadDiscipline(codigo: string): Promise<Discipline | undef
     }
   }
   return findDiscipline(sampleCourse, codigo);
+}
+
+/** Calendário acadêmico (CRA). No desktop busca de verdade; no navegador usa a amostra. */
+export async function loadCalendar(ano = 2026): Promise<AcademicCalendar> {
+  if (inTauri) {
+    try {
+      const cal = await invoke<AcademicCalendar>("get_calendario", { ano });
+      if (cal && cal.inicio) return cal;
+    } catch {
+      /* fallback */
+    }
+  }
+  return sampleCalendar;
 }
 
 export interface DataStatus {

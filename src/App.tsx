@@ -10,7 +10,8 @@ import { Disciplina } from "./features/Disciplina";
 import { Grades } from "./features/Grades";
 import { Matriz } from "./features/Matriz";
 import { Profile } from "./features/Profile";
-import { loadCourse } from "./lib/data";
+import { loadCalendar, loadCourse } from "./lib/data";
+import { sampleCalendar } from "./lib/sample-data";
 import { useAppStore } from "./store/app-store";
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
   const [selected, setSelected] = useState<string | null>(null);
 
   const { data: course, isLoading } = useQuery({ queryKey: ["course"], queryFn: loadCourse });
+  const { data: calendar } = useQuery({ queryKey: ["calendar"], queryFn: () => loadCalendar() });
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -61,7 +63,9 @@ export default function App() {
             >
               {tab === "dashboard" && <Dashboard course={course} onNavigate={setTab} />}
               {tab === "matriz" && <Matriz course={course} onOpen={openDisciplina} />}
-              {tab === "grade" && <Calendar course={course} />}
+              {tab === "grade" && (
+                <Calendar course={course} calendar={calendar ?? sampleCalendar} />
+              )}
               {tab === "disciplina" && (
                 <Disciplina course={course} codigo={selected} onBack={() => setTab("matriz")} />
               )}

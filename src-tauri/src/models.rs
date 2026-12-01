@@ -69,3 +69,12 @@ pub struct TimeBlock {
     pub inicio: String,
     pub fim: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AcademicCalendar {
+    pub ano: i32,
+    pub inicio: String,
+    pub fim: String,
+    pub recessos: Vec<String>,
+}

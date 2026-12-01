@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Badge, Button, Card, Input } from "../components/ui";
 import { inTauri } from "../lib/data";
 import { buildGoogleEvents } from "../lib/google";
-import type { Course } from "../lib/types";
+import type { AcademicCalendar, Course } from "../lib/types";
 import { useAppStore } from "../store/app-store";
 
 interface Status {
@@ -12,7 +12,7 @@ interface Status {
   connected: boolean;
 }
 
-export function GoogleCard({ course }: { course: Course }) {
+export function GoogleCard({ course, calendar }: { course: Course; calendar: AcademicCalendar }) {
   const { selecionadas } = useAppStore();
   const [status, setStatus] = useState<Status>({ hasCredentials: false, connected: false });
   const [clientId, setClientId] = useState("");
@@ -80,7 +80,7 @@ export function GoogleCard({ course }: { course: Course }) {
     setBusy(true);
     setMsg(null);
     try {
-      const events = buildGoogleEvents(course, selecionadas);
+      const events = buildGoogleEvents(course, selecionadas, calendar);
       const n = await invoke<number>("google_add_events", { events });
       setMsg(`${n} evento(s) enviados ao Google Calendar.`);
     } catch (e) {

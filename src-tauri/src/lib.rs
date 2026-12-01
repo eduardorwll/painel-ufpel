@@ -1,3 +1,4 @@
+mod calendario;
 mod commands;
 mod google;
 mod models;
@@ -26,6 +27,8 @@ pub fn run() {
             commands::scrape_course,
             commands::get_disciplina,
             commands::data_status,
+            commands::get_calendario,
+            commands::scrape_calendario,
             google::google_set_credentials,
             google::google_status,
             google::google_connect,
