@@ -73,9 +73,9 @@
 
 ---
 
-## 🚧 Fase V2.3 · Grade oficial + histórico (`grade-official` + `grades-ux`)
+## ✅ Fase V2.3 · Grade oficial + histórico (`grade-official` + `grades-ux`) — concluída
 
-> ✅ Task 11 (comandos), 12 (simulador + salvar oficial) e 14 (notas: presets + Calcular). ⏳ Task 13/15.
+> Task 11–15 concluídas (comandos, simulador + salvar oficial, Histórico, notas com presets/relatório, auto-avanço).
 
 ### Task 11 — Modelo + comandos de grade/histórico
 - **Acceptance:** `GradeOficial`/`HistoricoSemestre` (serde); `save_grade_oficial`, `get_grade_oficial`, `list_historico` no SQLite.

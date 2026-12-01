@@ -1,26 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Sidebar, type TabId } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
 import { Calendar } from "./features/Calendar";
 import { Cockpit } from "./features/Cockpit";
+import { Configuracoes } from "./features/Configuracoes";
 import { Dashboard } from "./features/Dashboard";
 import { Disciplina } from "./features/Disciplina";
 import { Ecosystem } from "./features/Ecosystem";
 import { Grades } from "./features/Grades";
+import { Historico } from "./features/Historico";
 import { Matriz } from "./features/Matriz";
-import { Configuracoes } from "./features/Configuracoes";
-import { loadCalendar, loadCourse } from "./lib/data";
 import { usePersistence } from "./hooks/usePersistence";
+import { loadCalendar, loadCourse, saveGradeOficial } from "./lib/data";
+import { deveAvancar, proximoSemestre } from "./lib/semestre";
 import { sampleCalendar } from "./lib/sample-data";
 import { useAppStore } from "./store/app-store";
 
 export default function App() {
-  const { theme, toggleTheme } = useAppStore();
+  const { theme, toggleTheme, semestreAtual, selecionadas, notas, setPerfil, clearGrade } =
+    useAppStore();
   const [tab, setTab] = useState<TabId>("dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const advanced = useRef(false);
 
   usePersistence();
 
@@ -34,6 +38,32 @@ export default function App() {
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth < 900) setCollapsed(true);
   }, []);
+
+  // Auto-avanço: ao passar do último dia letivo, arquiva a grade e avança o semestre.
+  useEffect(() => {
+    if (advanced.current || !calendar || !course) return;
+    const total = course.semestres.length || 8;
+    if (deveAvancar(calendar.fim) && semestreAtual < total) {
+      advanced.current = true;
+      (async () => {
+        const itens = selecionadas.map((s) => ({
+          disciplinaCodigo: s.disciplinaCodigo,
+          turmaId: s.turmaId,
+        }));
+        const notasReg = notas.map((n) => ({
+          disciplinaCodigo: n.disciplinaCodigo,
+          periodo: n.periodo,
+          nota: n.nota,
+          exame: n.exame,
+        }));
+        if (itens.length > 0) {
+          await saveGradeOficial(semestreAtual, itens, notasReg);
+        }
+        setPerfil({ semestreAtual: proximoSemestre(semestreAtual, total) });
+        clearGrade();
+      })();
+    }
+  }, [calendar, course, semestreAtual, selecionadas, notas, setPerfil, clearGrade]);
 
   function openDisciplina(codigo: string) {
     setSelected(codigo);
@@ -79,6 +109,7 @@ export default function App() {
               )}
               {tab === "config" && <Configuracoes course={course} />}
               {tab === "notas" && <Grades course={course} />}
+              {tab === "historico" && <Historico onOpenGrade={() => setTab("grade")} />}
               {tab === "cockpit" && <Cockpit course={course} />}
               {tab === "ecossistema" && <Ecosystem />}
             </motion.div>

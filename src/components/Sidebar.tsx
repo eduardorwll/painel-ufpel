@@ -3,6 +3,7 @@ import {
   CalendarDays,
   Gauge,
   GraduationCap,
+  History,
   LayoutDashboard,
   Moon,
   Network,
@@ -21,6 +22,7 @@ export type TabId =
   | "disciplina"
   | "config"
   | "notas"
+  | "historico"
   | "cockpit"
   | "ecossistema";
 
@@ -30,6 +32,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "grade", label: "Grade", icon: CalendarDays },
   { id: "config", label: "Configurações", icon: Settings },
   { id: "notas", label: "Notas", icon: GraduationCap },
+  { id: "historico", label: "Histórico", icon: History },
   { id: "cockpit", label: "Cockpit", icon: Gauge },
   { id: "ecossistema", label: "Ecossistema", icon: Network },
 ];
