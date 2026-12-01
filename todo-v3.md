@@ -20,9 +20,10 @@
   - Acceptance: ficha (SIAPE, categoria, cargo, lotação, Lattes) + disciplinas/projetos.
   - Verify: 3 testes de fixture + teste real → **2.756 servidores únicos**; WAGNER TENFEN ok.
   - Arquivos: `src-tauri/src/scraper_professores.rs`, `tests/fixtures/servidores-*.html`.
-- [ ] **A5 · `scraper-projetos`** — `list_projetos(filtros)` + `get_projeto` (ficha + equipe + financeiro opcional).
-  - Acceptance: `financeiro.fontes`/`plano` quando houver; ausente quando vazio; equipe com vínculos.
-  - Verify: `cargo test` (fixture com e sem financeiro).
+- [x] **A5 · `scraper-projetos`** — `list_projetos` (índice) + `get_projeto` on-demand.
+  - Acceptance: ficha + `Objetivo Geral` + equipe + financeiro **opcional** (`fontes`/`plano`); ausente quando vazio.
+  - Verify: 4 testes de fixture (com/sem financeiro) + teste real → **3.172 projetos**; 10885 com equipe=10 e financeiro.
+  - Arquivos: `src-tauri/src/scraper_projetos.rs`, `tests/fixtures/projetos-*.html`.
 - [ ] **A6 · `scraper-unidades`** — `list_unidades` (556) + `get_unidade` (hierarquia).
   - Verify: `cargo test`.
 - [ ] **Checkpoint A** — `scrape_status` reflete os 5 tipos; índice em cache < 2s.

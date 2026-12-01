@@ -228,3 +228,74 @@ pub struct ServidorDetalhe {
     pub disciplinas: Vec<DisciplinaMin>,
     pub projetos: Vec<ProjetoResumo>,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjetoListado {
+    pub id: String,
+    pub titulo: String,
+    pub categoria: String,
+    pub unidade: String,
+    pub inicio: String,
+    pub fim: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjetoEquipe {
+    pub nome: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ch_semanal: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inicio: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fim: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FonteFinanciadora {
+    pub sigla: String,
+    pub valor: String,
+    pub administrador: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DespesaFinanceira {
+    pub descricao: String,
+    pub valor: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjetoFinanceiro {
+    pub fontes: Vec<FonteFinanciadora>,
+    pub plano: Vec<DespesaFinanceira>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjetoDetalhe {
+    pub id: String,
+    pub titulo: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enfase: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inicio: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fim: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unidade: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coordenador: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub area_cnpq: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resumo: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub objetivo_geral: Option<String>,
+    pub equipe: Vec<ProjetoEquipe>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub financeiro: Option<ProjetoFinanceiro>,
+}
