@@ -163,7 +163,7 @@ Escolhido por: `AnimatePresence` (animações de saída: retração da sidebar, 
 - **F04** Detector de mudança no portal (P2)
 
 ### B. Matriz
-- **F05** Matriz por semestre + flags (P0)
+- **F05** Matriz por semestre + flags, com painel de turmas por disciplina (P0)
 - **F06** Fluxograma de pré-requisitos (P1)
 - **F07** Progresso de formatura (2380/283/320/217h) (P0)
 - **F08** Verificador de pré-requisitos (P1)
@@ -172,7 +172,7 @@ Escolhido por: `AnimatePresence` (animações de saída: retração da sidebar, 
 
 ### C. Calendário/Grade
 - **F11** Grade semanal drag & drop (P0)
-- **F12** Escolha de turma (T1/M1/P1) (P0)
+- **F12** Escolha de turma (T1/M1/P1), adicionar por turma (P0)
 - **F13** Conflitos de horário em tempo real (P0)
 - **F14** Conflito de pré-req e créditos (P1)
 - **F15** Múltiplos cenários (P1)
@@ -181,7 +181,7 @@ Escolhido por: `AnimatePresence` (animações de saída: retração da sidebar, 
 - **F18** **Export OAuth Google Calendar** (recorrente até fim do semestre, com recessos/dias letivos) (P0); fallback ICS/PDF/imagem (P1)
 
 ### D. Disciplina
-- **F19** Página rica (ementa/objetivos/conteúdo/bibliografia) (P0)
+- **F19** Página rica da disciplina (aberta pela matriz; sem aba dedicada) (P0)
 - **F20** Turmas com lotação (P0)
 - **F21** Equivalências (P2)
 - **F22** Link "ver no portal" (P1)
@@ -244,3 +244,15 @@ Escolhido por: `AnimatePresence` (animações de saída: retração da sidebar, 
 ## 11. Telemetria (Sandbox)
 
 `🕸️ graft+graphify agora instalados (aplicados a partir da implementação) | 🪨 compressão | 🤝 delegação` — a linha consolidada será registrada por tarefa concluída. Nesta fase de planejamento, a economia veio de investigação direcionada (4 fetches) em vez de varredura cega.
+
+---
+
+## 12. Refinamentos de UI (v2 — aprovando)
+
+Ajustes de usabilidade pedidos após o MVP:
+
+- **R1 · Sidebar**: branding (isótipo + nome **e-UFPEL**) apenas na **barra superior**; corrigir a sobreposição de conteúdo no estado colapsado (`overflow-hidden`, labels truncadas); aba **"Matriz Curricular"** com nome completo.
+- **R2 · Matriz com painel "engavetado" de turmas**: cada disciplina abre um slide-down (`AnimatePresence` + height) listando as **turmas** (horário/professor/vagas), com **adicionar por turma** (não por disciplina). A aba separada de "Disciplinas" é removida; a página da disciplina abre a partir da matriz.
+- **R3 · Dados**: 2+ turmas por disciplina (amostra) para simular escolha real.
+- **R4 · Dashboard**: remover pills de "Stack"/tecnologias (conteúdo de desenvolvimento).
+- **R5 · Perfil**: dashboard com números grandes + sliders (já aplicado).

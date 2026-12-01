@@ -7,7 +7,7 @@ import { inTauri, scrapeCourse } from "../lib/data";
 import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } from "../lib/grade";
 import { situacao } from "../lib/grade-rules";
 import { useAppStore } from "../store/app-store";
-import { Badge, Button, Card, ProgressBar, Reveal } from "../components/ui";
+import { Button, Card, ProgressBar, Reveal } from "../components/ui";
 import type { TabId } from "../components/Sidebar";
 
 export function Dashboard({
@@ -153,16 +153,6 @@ export function Dashboard({
         </div>
       </Card>
 
-      <Card>
-        <h2 className="mb-3 text-sm font-semibold">Stack (MVP)</h2>
-        <div className="flex flex-wrap gap-2">
-          <Badge tone="blue">Framer Motion</Badge>
-          <Badge tone="violet">SQLite + Rust</Badge>
-          <Badge tone="green">OAuth Google</Badge>
-          <Badge tone="amber">IA opcional</Badge>
-          <Badge tone="slate">bun</Badge>
-        </div>
-      </Card>
     </div>
   );
 }

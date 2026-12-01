@@ -1,7 +1,19 @@
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Badge, Button, Card, Input, Select } from "../components/ui";
-import type { Course, Discipline } from "../lib/types";
+import { Badge, Button, Card, Input } from "../components/ui";
+import { cn } from "../lib/cn";
+import type { Course, Discipline, Turma } from "../lib/types";
 import { useAppStore } from "../store/app-store";
+
+const DAY_LABEL: Record<Turma["horarios"][number]["dia"], string> = {
+  SEG: "Seg",
+  TER: "Ter",
+  QUA: "Qua",
+  QUI: "Qui",
+  SEX: "Sex",
+  SAB: "Sáb",
+};
 
 function caraterTone(carater: Discipline["carater"]) {
   if (carater === "OBRIGATORIA") return "blue" as const;
@@ -15,7 +27,8 @@ function caraterLabel(carater: Discipline["carater"]) {
   return "Complementar";
 }
 
-function DisciplineRow({
+/** Item da matriz com painel "engavetado" de turmas (slide para baixo). */
+function DisciplineItem({
   disciplina,
   onOpen,
 }: {
@@ -23,65 +36,109 @@ function DisciplineRow({
   onOpen: (codigo: string) => void;
 }) {
   const { selecionadas, addSelecionada, removeSelecionada } = useAppStore();
-  const selected = selecionadas.find((s) => s.disciplinaCodigo === disciplina.codigo);
-  const [turmaId, setTurmaId] = useState(disciplina.turmas[0]?.id ?? "");
+  const [open, setOpen] = useState(false);
+  const selecionada = selecionadas.find((s) => s.disciplinaCodigo === disciplina.codigo);
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
-        <button
-          onClick={() => onOpen(disciplina.codigo)}
-          className="truncate text-left text-sm font-medium hover:text-blue-600 dark:hover:text-blue-300"
-        >
-          {disciplina.nome}
-        </button>
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <Badge tone={caraterTone(disciplina.carater)}>{caraterLabel(disciplina.carater)}</Badge>
-          <span className="tnum">{disciplina.codigo}</span>
-          <span className="tnum">{disciplina.creditos} cr</span>
-          <span className="tnum">{disciplina.horas}h</span>
-          {disciplina.prerequisitos.length > 0 && (
-            <span>· pré-req: {disciplina.prerequisitos.join(", ")}</span>
-          )}
-        </div>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        {disciplina.turmas.length > 0 ? (
-          <>
-            <Select
-              value={turmaId}
-              onChange={(e) => setTurmaId(e.target.value)}
-              className="w-28"
-              aria-label="Turma"
-            >
-              {disciplina.turmas.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.identificador} · {t.horarios[0]?.dia ?? ""}
-                </option>
-              ))}
-            </Select>
-            {selected ? (
-              <Button variant="danger" onClick={() => removeSelecionada(disciplina.codigo)}>
-                Remover
-              </Button>
-            ) : (
-              <Button
-                onClick={() =>
-                  addSelecionada({
-                    disciplinaCodigo: disciplina.codigo,
-                    turmaId: turmaId || disciplina.turmas[0].id,
-                  })
-                }
-              >
-                Adicionar
-              </Button>
+    <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition hover:bg-slate-50 active:scale-[0.995] dark:hover:bg-slate-800/50"
+      >
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">{disciplina.nome}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <Badge tone={caraterTone(disciplina.carater)}>{caraterLabel(disciplina.carater)}</Badge>
+            <span className="tnum">{disciplina.codigo}</span>
+            <span className="tnum">{disciplina.creditos} cr</span>
+            <span className="tnum">{disciplina.horas}h</span>
+            {disciplina.prerequisitos.length > 0 && (
+              <span>· pré-req: {disciplina.prerequisitos.join(", ")}</span>
             )}
-          </>
-        ) : (
-          <span className="text-xs text-slate-400">sem turma ofertada</span>
+            {selecionada && <Badge tone="green">na grade</Badge>}
+          </div>
+        </div>
+        <ChevronDown
+          size={16}
+          className={cn("shrink-0 text-slate-400 transition-transform", open && "rotate-180")}
+        />
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="space-y-2 border-t border-slate-100 px-3 py-2 dark:border-slate-800">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  Turmas disponíveis
+                </span>
+                <button
+                  onClick={() => onOpen(disciplina.codigo)}
+                  className="text-xs text-blue-600 hover:underline dark:text-blue-300"
+                >
+                  página da disciplina →
+                </button>
+              </div>
+
+              {disciplina.turmas.length === 0 && (
+                <p className="text-xs text-slate-400">Sem turma ofertada.</p>
+              )}
+
+              {disciplina.turmas.map((t) => {
+                const selected = selecionada?.turmaId === t.id;
+                return (
+                  <div
+                    key={t.id}
+                    className="flex flex-col gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold">{t.identificador}</span>
+                        {!t.cursos.includes("3900") && <Badge tone="amber">outro curso</Badge>}
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {t.horarios
+                            .map((b) => `${DAY_LABEL[b.dia]} ${b.inicio}–${b.fim}`)
+                            .join(" · ")}
+                        </span>
+                      </div>
+                      <div className="text-slate-500 dark:text-slate-400">
+                        {t.professores.map((p) => p.nome).join(", ") || "—"} ·{" "}
+                        <span className="tnum">
+                          {t.matriculados}/{t.vagas}
+                        </span>
+                      </div>
+                    </div>
+                    {selected ? (
+                      <Button
+                        variant="danger"
+                        className="shrink-0"
+                        onClick={() => removeSelecionada(disciplina.codigo)}
+                      >
+                        Remover
+                      </Button>
+                    ) : (
+                      <Button
+                        className="shrink-0"
+                        onClick={() =>
+                          addSelecionada({ disciplinaCodigo: disciplina.codigo, turmaId: t.id })
+                        }
+                      >
+                        <Plus size={14} /> Adicionar turma
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
     </div>
   );
 }
@@ -115,7 +172,7 @@ export function Matriz({
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Matriz curricular</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {course.nome} · disciplina, caráter, créditos e pré-requisitos
+            Abra a disciplina para ver as turmas e adicionar por turma.
           </p>
         </div>
         <Input
@@ -134,7 +191,7 @@ export function Matriz({
             </h2>
             <div className="space-y-2">
               {s.disciplinas.map((d) => (
-                <DisciplineRow key={d.codigo} disciplina={d} onOpen={onOpen} />
+                <DisciplineItem key={d.codigo} disciplina={d} onOpen={onOpen} />
               ))}
             </div>
           </section>
@@ -148,7 +205,7 @@ export function Matriz({
           </h2>
           <div className="space-y-2">
             {filtered.optativas.map((d) => (
-              <DisciplineRow key={d.codigo} disciplina={d} onOpen={onOpen} />
+              <DisciplineItem key={d.codigo} disciplina={d} onOpen={onOpen} />
             ))}
           </div>
         </section>
@@ -161,7 +218,7 @@ export function Matriz({
           </h2>
           <div className="space-y-2">
             {filtered.complementares.map((d) => (
-              <DisciplineRow key={d.codigo} disciplina={d} onOpen={onOpen} />
+              <DisciplineItem key={d.codigo} disciplina={d} onOpen={onOpen} />
             ))}
           </div>
         </section>
@@ -169,8 +226,8 @@ export function Matriz({
 
       <Card>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Dica: adicione disciplinas e abra a aba <strong>Grade</strong> para ver conflitos. Ao abrir
-          o nome, você vê a página da disciplina.
+          Dica: abra uma disciplina e use "Adicionar turma". Depois vá em <strong>Grade</strong> para
+          ver os conflitos em tempo real.
         </p>
       </Card>
     </div>
