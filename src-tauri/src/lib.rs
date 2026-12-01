@@ -61,6 +61,7 @@ pub fn run() {
             commands::limpar_cache,
             commands::get_gc_days,
             commands::set_gc_days,
+            commands::scrape_status,
             commands::chat_ask,
             commands::scrape_course,
             commands::get_disciplina,

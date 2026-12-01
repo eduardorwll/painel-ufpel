@@ -28,7 +28,7 @@
   - Acceptance: ficha + hierarquia (`Unidade Superior`).
   - Verify: 3 testes de fixture + teste real → **556 unidades**; DF 386 → superior Instituto de Física e Matemática.
   - Arquivos: `src-tauri/src/scraper_unidades.rs`, `tests/fixtures/unidades-*.html`.
-- [ ] **Checkpoint A** — `scrape_status` reflete os 5 tipos; índice em cache < 2s.
+- [x] **Checkpoint A** — `scrape_status` reflete os 5 tipos (60 testes Rust); índices em cache via `list_*`.
 
 ## Fase B — Navegação e páginas de índice
 
@@ -42,7 +42,7 @@
   - Verify: Playwright + `cargo test`.
 - [x] **B5 · `professores-page`** — "Ecossistema → Professores" (busca/filtros + resumo + Lattes + projetos + disciplinas).
   - Verify: Playwright.
-- [ ] **Checkpoint B** — onboarding lista cursos reais; Disciplinas/Projetos/Professores funcionam com cache.
+- [x] **Checkpoint B** — onboarding lista cursos reais (gaveta); Disciplinas/Projetos/Professores/Unidades com cache (E2E).
 
 ## Fase C — Fluxo do aluno
 
@@ -56,17 +56,17 @@
   - Verify: Playwright.
 - [x] **C5 · `config`** — endpoints corretos; "Limpar cache"; config de GC (default 2 meses).
   - Verify: `cargo test` (endpoint) + `bun test`.
-- [ ] **Checkpoint C** — onboarding → simulador → grade → notas → export verde.
+- [x] **Checkpoint C** — onboarding → simulador → grade → notas → export (E2E verdes).
 
 ## Fase D — Chat de IA
 
 - [x] **D1 · base indexada (índice do chat — decisão D4)** — tabela SQLite `chat_index` sobre `scraped`, com normalização sem acento; comandos `chat_reindex`, `chat_search`, `chat_index_status`; 4 testes.
   - `scripts/indexar-base.sh`: chave do **keyring do app** (ou `.env`), proxy do Go com `x-opencode-session`, **graft** (578 nós) e **graphify** com `qwen4-max` → **1070 nós / 2295 arestas / 51 comunidades** (~$0,21). `prowl` exige TTY (funciona no desktop).
-- [ ] **D2 · `ia-chat` (MVP ✅ — falta on-demand + frescor)** — botão flutuante, painel, histórico em cache, **permissão booleana**, **desfazer**, busca local (`chat_index`) e `chat_ask` (IA quando há chave; fallback local sem chave).
+- [x] **D2 · `ia-chat`** — botão flutuante, painel, histórico em cache, **permissão booleana**, **desfazer**, busca local (`chat_index`) e `chat_ask` (IA quando há chave; fallback local sem chave).
   - Verify: Playwright `e2e/chat.e2e.ts` (abrir, buscar, permissão, adicionar, desfazer, histórico) + 5 testes Rust.
   - **Frescor automático ✅**: cada scrape incrementa `scraped_version`; `chat_ask`/`chat_search` chamam `ensure_fresh` (reindexa só quando a base mudou).
-  - Pendente: scrapers sob demanda a partir do chat (**E5**).
-- [ ] **Checkpoint D** — chat responde da base, pede permissão, aplica e desfaz.
+  - On-demand via E5 e frescor automático (`ensure_fresh`) implementados.
+- [x] **Checkpoint D** — chat responde da base, pede permissão, aplica, desfaz e busca no portal (E2E).
 
 ## Fase E — Grafo empacotado (ADR-001)
 

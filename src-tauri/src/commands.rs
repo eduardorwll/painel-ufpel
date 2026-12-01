@@ -711,3 +711,28 @@ pub fn set_gc_days(db: State<'_, Db>, days: i64) -> Result<(), String> {
     scraper_core::init(&conn).map_err(|e| e.to_string())?;
     scraper_core::set_gc_days(&conn, days).map_err(|e| e.to_string())
 }
+
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScrapeStatus {
+    pub cursos: i64,
+    pub disciplinas: i64,
+    pub servidores: i64,
+    pub projetos: i64,
+    pub unidades: i64,
+}
+
+#[tauri::command]
+pub fn scrape_status(db: State<'_, Db>) -> Result<ScrapeStatus, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    scraper_core::init(&conn).map_err(|e| e.to_string())?;
+    let c = |kind: &str| scraper_core::count_kind(&conn, kind).unwrap_or(0);
+    Ok(ScrapeStatus {
+        cursos: c("cursos"),
+        disciplinas: c("disciplinas"),
+        servidores: c("servidores"),
+        projetos: c("projetos"),
+        unidades: c("unidades"),
+    })
+}

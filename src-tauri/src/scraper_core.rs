@@ -59,6 +59,15 @@ pub fn put(
     Ok(())
 }
 
+/// Quantas páginas de um tipo estão em cache (para o `scrape_status`).
+pub fn count_kind(conn: &Connection, kind: &str) -> rusqlite::Result<i64> {
+    conn.query_row(
+        "SELECT COUNT(*) FROM scraped WHERE kind = ?1",
+        params![kind],
+        |r| r.get(0),
+    )
+}
+
 /// Versão atual da base raspada (incrementa a cada `put`).
 pub fn version(conn: &Connection) -> rusqlite::Result<i64> {
     conn.query_row("SELECT value FROM meta WHERE key = 'scraped_version'", [], |r| {
@@ -217,6 +226,17 @@ mod tests {
         let n: i64 = c.query_row("SELECT COUNT(*) FROM scraped", [], |r| r.get(0)).unwrap();
         assert_eq!(n, 1);
         assert!(get(&c, "c3900", 1_000, TTL_1D).unwrap().is_some());
+    }
+
+    #[test]
+    fn count_kind_counts_per_type() {
+        let c = db();
+        put(&c, "c1", "cursos", "3900", "{}", 1).unwrap();
+        put(&c, "p1", "projetos", "p1", "{}", 1).unwrap();
+        put(&c, "p2", "projetos", "p2", "{}", 1).unwrap();
+        assert_eq!(count_kind(&c, "cursos").unwrap(), 1);
+        assert_eq!(count_kind(&c, "projetos").unwrap(), 2);
+        assert_eq!(count_kind(&c, "unidades").unwrap(), 0);
     }
 
     #[test]
