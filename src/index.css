@@ -3,6 +3,29 @@
 /* Dark mode por classe (.dark no <html>) */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Fonte display local (offline) */
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/chakra-petch-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/chakra-petch-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/chakra-petch-700.woff2") format("woff2");
+}
+
 :root {
   --accent: #0b5cab;
   --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
@@ -42,6 +65,16 @@ h3,
   letter-spacing: -0.01em;
 }
 
+/* Foco visível para acessibilidade */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
 /* Selects legíveis (corrige opções brancas/ilegíveis no tema escuro) */
 select option {
   background: #ffffff;
@@ -69,4 +102,16 @@ input[type="range"] {
 ::-webkit-scrollbar-thumb {
   background: rgba(100, 116, 139, 0.4);
   border-radius: 999px;
+}
+
+/* Respeita quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

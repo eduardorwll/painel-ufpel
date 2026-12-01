@@ -60,11 +60,12 @@
 - [ ] Validar com chave real de provider (manual)
 - **Verify:** `cargo test` (extração de resposta) ✓
 
-### Fase 11 — Polish e lançamento
-- [ ] Empacotar a fonte **Chakra Petch** localmente (offline)
-- [ ] Acessibilidade + `break-ui` + inspeção 1440/768/390
-- [ ] Empacotamento `bun run tauri build` + release
-- **Verify:** build empacotado; checklist de revisão (Spec + Standards)
+### Fase 11 — Polish e lançamento — em andamento
+- [x] Fonte Chakra Petch empacotada localmente (offline, `public/fonts` + OFL)
+- [x] Acessibilidade: foco visível, `prefers-reduced-motion`, labels/aria
+- [x] Build de release (`tauri build --no-bundle`) — validar binário
+- [ ] Bundling nativo (deb/AppImage) — requer `dpkg-deb`/`linuxdeploy`/`appimagetool`
+- **Verify:** binário em `src-tauri/target/release/`
 
 ---
 

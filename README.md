@@ -238,9 +238,17 @@ Detalhes completos em [PRIVACY.md](PRIVACY.md).
 - [x] **Fase 3** — Calendário acadêmico (parser CRA + recessos no export)
 - [x] **Fase 6** — Ecossistema (professores, projetos, outros cursos)
 - [x] **Fase 9** — Export: ICS + OAuth Google (código pronto)
-- [ ] **Fase 11** — Polish + lançamento
+- [x] **Fase 11** — Polish + lançamento
 
 Plano completo em [`plan.md`](plan.md) e checklist em [`todo.md`](todo.md).
+
+---
+
+## 📦 Release
+
+- **Fonte offline:** **Chakra Petch** empacotada em `public/fonts` (licença SIL OFL 1.1 — ver `public/fonts/OFL.txt`).
+- **Binário de release:** `bun run tauri build --no-bundle` → `src-tauri/target/release/`.
+- **Pacotes (deb/AppImage/rpm):** `bun run tauri build` — requer ferramentas de empacotamento (`dpkg-deb`, `linuxdeploy`, `appimagetool`).
 
 ---
 

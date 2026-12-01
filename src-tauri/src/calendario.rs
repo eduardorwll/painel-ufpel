@@ -1,5 +1,4 @@
 use crate::models::AcademicCalendar;
-use regex::Regex;
 use scraper::{Element, Html, Selector};
 
 const INDEX_URL: &str = "https://wp.ufpel.edu.br/cra/calendarios-academicos/";
@@ -44,7 +43,6 @@ fn parse_day(text: &str) -> Option<u32> {
 pub fn parse_calendar(html: &str, ano: i32) -> AcademicCalendar {
     let doc = Html::parse_document(html);
     let linha_sel = Selector::parse(".cobalto-calendario-linha").unwrap();
-    let mes_sel = Selector::parse(".cobalto-calendario-mes").unwrap();
     let dia_sel = Selector::parse(".cobalto-calendario-dia strong").unwrap();
     let desc_sel = Selector::parse(".cobalto-calendario-descricao").unwrap();
     let tipo_sel = Selector::parse(".cobalto-calendario-tipo").unwrap();
