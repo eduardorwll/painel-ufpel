@@ -1,4 +1,4 @@
-use crate::models::{AcademicCalendar, Course, Discipline, ProfessorPerfil};
+use crate::models::{AcademicCalendar, Course, Discipline, GradeOficial, NotaRegistro, ProfessorPerfil, Selecao};
 use crate::{calendario, repository, scraper, servidor};
 use rusqlite::Connection;
 use serde::Serialize;
@@ -129,6 +129,43 @@ pub fn load_user_state(db: State<'_, Db>) -> Result<Option<String>, String> {
         .map_err(|e| e.to_string())?;
     let v: Option<String> = stmt.query_row([], |r| r.get(0)).ok();
     Ok(v)
+}
+
+#[tauri::command]
+pub fn save_grade_oficial(
+    db: State<'_, Db>,
+    semestre: i32,
+    itens: Vec<Selecao>,
+    notas: Vec<NotaRegistro>,
+) -> Result<GradeOficial, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    let mut historico = repository::load_historico(&conn).unwrap_or_default();
+    historico.retain(|g| g.semestre != semestre);
+    let g = GradeOficial {
+        semestre,
+        itens,
+        notas,
+        salva_em: repository::now(),
+    };
+    historico.push(g.clone());
+    historico.sort_by_key(|g| g.semestre);
+    repository::save_historico(&conn, &historico).map_err(|e| e.to_string())?;
+    Ok(g)
+}
+
+#[tauri::command]
+pub fn get_grade_oficial(db: State<'_, Db>, semestre: i32) -> Result<Option<GradeOficial>, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    Ok(repository::load_historico(&conn)
+        .unwrap_or_default()
+        .into_iter()
+        .find(|g| g.semestre == semestre))
+}
+
+#[tauri::command]
+pub fn list_historico(db: State<'_, Db>) -> Result<Vec<GradeOficial>, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    Ok(repository::load_historico(&conn).unwrap_or_default())
 }
 
 fn professor_key(id: &str) -> String {

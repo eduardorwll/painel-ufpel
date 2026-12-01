@@ -79,6 +79,31 @@ pub struct AcademicCalendar {
     pub recessos: Vec<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Selecao {
+    pub disciplina_codigo: String,
+    pub turma_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NotaRegistro {
+    pub disciplina_codigo: String,
+    pub periodo: String,
+    pub nota: Option<f64>,
+    pub exame: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GradeOficial {
+    pub semestre: i32,
+    pub itens: Vec<Selecao>,
+    pub notas: Vec<NotaRegistro>,
+    pub salva_em: String,
+}
+
 /// Projeto (ensino, extensão ou pesquisa) vinculado a um servidor da UFPel.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

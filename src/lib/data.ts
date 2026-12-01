@@ -86,4 +86,40 @@ export async function fetchDataStatus(): Promise<DataStatus | null> {
   return invoke<DataStatus>("data_status");
 }
 
+export interface Selecao {
+  disciplinaCodigo: string;
+  turmaId: string;
+}
+export interface NotaRegistro {
+  disciplinaCodigo: string;
+  periodo: string;
+  nota: number | null;
+  exame: number | null;
+}
+export interface GradeOficial {
+  semestre: number;
+  itens: Selecao[];
+  notas: NotaRegistro[];
+  salvaEm: string;
+}
+
+export async function saveGradeOficial(
+  semestre: number,
+  itens: Selecao[],
+  notas: NotaRegistro[],
+): Promise<GradeOficial | null> {
+  if (!inTauri) return null;
+  return invoke<GradeOficial>("save_grade_oficial", { semestre, itens, notas });
+}
+
+export async function getGradeOficial(semestre: number): Promise<GradeOficial | null> {
+  if (!inTauri) return null;
+  return invoke<GradeOficial | null>("get_grade_oficial", { semestre });
+}
+
+export async function listHistorico(): Promise<GradeOficial[]> {
+  if (!inTauri) return [];
+  return invoke<GradeOficial[]>("list_historico");
+}
+
 export { allDisciplines };

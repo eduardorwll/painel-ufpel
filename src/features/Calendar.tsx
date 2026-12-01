@@ -7,12 +7,13 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { Download, GripVertical, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { Download, GripVertical, Plus, Save, Trash2, TriangleAlert } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { Badge, Button, Card, Input, Select } from "../components/ui";
 import { cn } from "../lib/cn";
 import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } from "../lib/grade";
 import { generateICS } from "../lib/ics";
+import { saveGradeOficial } from "../lib/data";
 import { findDiscipline } from "../lib/sample-data";
 import type { AcademicCalendar, Course, Dia, Discipline } from "../lib/types";
 import { useAppStore } from "../store/app-store";
@@ -127,9 +128,29 @@ function Group({
 }
 
 export function Calendar({ course, calendar }: { course: Course; calendar: AcademicCalendar }) {
-  const { selecionadas, addSelecionada, removeSelecionada, setTurma, clearGrade, tetoCreditos } =
+  const { selecionadas, addSelecionada, removeSelecionada, setTurma, clearGrade, tetoCreditos, semestreAtual, notas } =
     useAppStore();
   const [q, setQ] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+
+  async function salvarOficial() {
+    const itens = selecionadas.map((s) => ({
+      disciplinaCodigo: s.disciplinaCodigo,
+      turmaId: s.turmaId,
+    }));
+    const notasReg = notas.map((n) => ({
+      disciplinaCodigo: n.disciplinaCodigo,
+      periodo: n.periodo,
+      nota: n.nota,
+      exame: n.exame,
+    }));
+    const r = await saveGradeOficial(semestreAtual, itens, notasReg);
+    setMsg(
+      r
+        ? `Grade oficial do ${semestreAtual}º semestre salva.`
+        : "Salvar grade oficial está disponível no desktop.",
+    );
+  }
 
   const grade = resolveGrade(course, selecionadas);
   const conflitos = computeConflitos(course, selecionadas, { tetoCreditos });
@@ -197,15 +218,20 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
             {grade.length} disciplina(s) · {creditos} créditos · {carga}h/semana
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={exportICS} disabled={grade.length === 0}>
             <Download size={16} /> Exportar .ics
+          </Button>
+          <Button onClick={salvarOficial} disabled={grade.length === 0}>
+            <Save size={16} /> Salvar grade oficial
           </Button>
           <Button variant="ghost" onClick={clearGrade} disabled={grade.length === 0}>
             <Trash2 size={16} /> Limpar
           </Button>
         </div>
       </header>
+
+      {msg && <p className="text-xs text-slate-500 dark:text-slate-400">{msg}</p>}
 
       {conflitos.length > 0 && (
         <Card className="border-amber-300 bg-amber-50 dark:border-amber-700/50 dark:bg-amber-950/30">

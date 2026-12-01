@@ -1,4 +1,4 @@
-use crate::models::{AcademicCalendar, Course, Discipline};
+use crate::models::{AcademicCalendar, Course, Discipline, GradeOficial};
 use rusqlite::{params, Connection};
 
 pub fn init(conn: &Connection) -> rusqlite::Result<()> {
@@ -10,7 +10,7 @@ pub fn init(conn: &Connection) -> rusqlite::Result<()> {
     Ok(())
 }
 
-fn now() -> String {
+pub fn now() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
@@ -71,6 +71,23 @@ pub fn save_calendar(conn: &Connection, cal: &AcademicCalendar) -> rusqlite::Res
 pub fn load_calendar(conn: &Connection) -> Option<AcademicCalendar> {
     let mut stmt = conn
         .prepare("SELECT value FROM meta WHERE key = 'calendar'")
+        .ok()?;
+    let json: Option<String> = stmt.query_row([], |r| r.get(0)).ok();
+    json.and_then(|j| serde_json::from_str(&j).ok())
+}
+
+pub fn save_historico(conn: &Connection, historico: &[GradeOficial]) -> rusqlite::Result<()> {
+    let json = serde_json::to_string(historico).unwrap_or_default();
+    conn.execute(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('historico', ?1)",
+        params![json],
+    )?;
+    Ok(())
+}
+
+pub fn load_historico(conn: &Connection) -> Option<Vec<GradeOficial>> {
+    let mut stmt = conn
+        .prepare("SELECT value FROM meta WHERE key = 'historico'")
         .ok()?;
     let json: Option<String> = stmt.query_row([], |r| r.get(0)).ok();
     json.and_then(|j| serde_json::from_str(&j).ok())

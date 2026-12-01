@@ -26,7 +26,7 @@ export type TabId =
 
 const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "matriz", label: "Matriz Curricular", icon: Table2 },
+  { id: "matriz", label: "Simulador de rematrícula", icon: Table2 },
   { id: "grade", label: "Grade", icon: CalendarDays },
   { id: "config", label: "Configurações", icon: Settings },
   { id: "notas", label: "Notas", icon: GraduationCap },
