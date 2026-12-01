@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge, Card } from "../components/ui";
+import { loadProfessor } from "../lib/data";
 import { cn } from "../lib/cn";
 import { sampleOtherCourses, sampleProfessores, sampleProjetos } from "../lib/sample-data";
 import type { ProfessorPerfil, ProjetoResumo } from "../lib/types";
@@ -33,13 +34,40 @@ function ProjetoRow({ projeto }: { projeto: ProjetoResumo }) {
   );
 }
 
-function ProfessorDetail({ p }: { p: ProfessorPerfil }) {
+function ProfessorDetail({ id }: { id: string }) {
+  const [p, setP] = useState<ProfessorPerfil | undefined>(() =>
+    sampleProfessores.find((x) => x.id === id),
+  );
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    loadProfessor(id)
+      .then((data) => {
+        if (alive && data) setP(data);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  if (!p) {
+    return <Card>{loading ? "Carregando professor…" : "Professor não encontrado."}</Card>;
+  }
+
   return (
     <div className="space-y-4">
       <Card>
         <h2 className="text-lg font-semibold">{p.nome}</h2>
+        {loading && <p className="text-xs text-slate-400">atualizando do portal…</p>}
         {p.formacao && (
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{p.formacao}</p>
+          <p className="mt-1 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">
+            {p.formacao}
+          </p>
         )}
         <div className="mt-2 flex flex-wrap gap-1">
           {p.areas?.map((a) => (
@@ -91,7 +119,6 @@ function ProfessorDetail({ p }: { p: ProfessorPerfil }) {
 
 function Professores() {
   const [sel, setSel] = useState<string | null>(sampleProfessores[0]?.id ?? null);
-  const p = sampleProfessores.find((x) => x.id === sel);
   return (
     <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
       <div className="space-y-2">
@@ -113,7 +140,7 @@ function Professores() {
           </button>
         ))}
       </div>
-      {p ? <ProfessorDetail p={p} /> : <Card>Selecione um professor.</Card>}
+      {sel ? <ProfessorDetail id={sel} /> : <Card>Selecione um professor.</Card>}
     </div>
   );
 }

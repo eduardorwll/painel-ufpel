@@ -5,6 +5,7 @@ mod google;
 mod models;
 mod repository;
 mod scraper;
+mod servidor;
 
 use commands::Db;
 use rusqlite::Connection;
@@ -30,6 +31,9 @@ pub fn run() {
             commands::data_status,
             commands::get_calendario,
             commands::scrape_calendario,
+            commands::get_calendar_years,
+            commands::get_professor,
+            commands::scrape_professor,
             commands::save_user_state,
             commands::load_user_state,
             google::google_set_credentials,

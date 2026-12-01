@@ -1,6 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { AcademicCalendar, Course, Discipline } from "./types";
-import { allDisciplines, findDiscipline, sampleCalendar, sampleCourse } from "./sample-data";
+import type { AcademicCalendar, Course, Discipline, ProfessorPerfil } from "./types";
+import {
+  allDisciplines,
+  findDiscipline,
+  sampleCalendar,
+  sampleCourse,
+  sampleProfessores,
+} from "./sample-data";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -30,6 +36,19 @@ export async function loadDiscipline(codigo: string): Promise<Discipline | undef
     }
   }
   return findDiscipline(sampleCourse, codigo);
+}
+
+/** Professor real do portal (cache no SQLite); fallback para a amostra. */
+export async function loadProfessor(id: string): Promise<ProfessorPerfil | undefined> {
+  if (inTauri) {
+    try {
+      const p = await invoke<ProfessorPerfil>("get_professor", { id });
+      if (p && p.nome) return p;
+    } catch {
+      /* fallback */
+    }
+  }
+  return sampleProfessores.find((x) => x.id === id);
 }
 
 /** Calendário acadêmico (CRA). No desktop busca de verdade; no navegador usa a amostra. */

@@ -1,5 +1,5 @@
-use crate::models::{AcademicCalendar, Course, Discipline};
-use crate::{calendario, repository, scraper};
+use crate::models::{AcademicCalendar, Course, Discipline, ProfessorPerfil};
+use crate::{calendario, repository, scraper, servidor};
 use rusqlite::Connection;
 use serde::Serialize;
 use std::sync::Mutex;
@@ -129,4 +129,64 @@ pub fn load_user_state(db: State<'_, Db>) -> Result<Option<String>, String> {
         .map_err(|e| e.to_string())?;
     let v: Option<String> = stmt.query_row([], |r| r.get(0)).ok();
     Ok(v)
+}
+
+fn professor_key(id: &str) -> String {
+    format!("professor:{id}")
+}
+
+/// Cache do perfil na tabela `meta` (chave `professor:{id}`).
+fn load_professor_cache(conn: &Connection, id: &str) -> Option<ProfessorPerfil> {
+    let mut stmt = conn
+        .prepare("SELECT value FROM meta WHERE key = ?1")
+        .ok()?;
+    let json: Option<String> = stmt.query_row([professor_key(id)], |r| r.get(0)).ok();
+    json.and_then(|j| serde_json::from_str(&j).ok())
+}
+
+fn save_professor_cache(conn: &Connection, perfil: &ProfessorPerfil) -> rusqlite::Result<()> {
+    let json = serde_json::to_string(perfil).unwrap_or_default();
+    conn.execute(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES (?1, ?2)",
+        rusqlite::params![professor_key(&perfil.id), json],
+    )?;
+    Ok(())
+}
+
+async fn fetch_and_save_professor(db: &Db, id: &str) -> Result<ProfessorPerfil, String> {
+    let html = servidor::fetch_professor_html(id)
+        .await
+        .map_err(|e| e.to_string())?;
+    let perfil = servidor::parse_professor(&html, id)
+        .ok_or_else(|| format!("servidor {id} não encontrado"))?;
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    save_professor_cache(&conn, &perfil).map_err(|e| e.to_string())?;
+    Ok(perfil)
+}
+
+/// Perfil do servidor: usa o cache do SQLite e só vai à rede se necessário.
+#[tauri::command]
+pub async fn get_professor(db: State<'_, Db>, id: String) -> Result<ProfessorPerfil, String> {
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        if let Some(perfil) = load_professor_cache(&conn, &id) {
+            return Ok(perfil);
+        }
+    }
+    fetch_and_save_professor(db.inner(), &id).await
+}
+
+/// Força a releitura da página pública do servidor e atualiza o cache.
+#[tauri::command]
+pub async fn scrape_professor(db: State<'_, Db>, id: String) -> Result<ProfessorPerfil, String> {
+    fetch_and_save_professor(db.inner(), &id).await
+}
+
+/// Anos de calendário acadêmico publicados no índice do CRA.
+#[tauri::command]
+pub async fn get_calendar_years() -> Result<Vec<i32>, String> {
+    let html = calendario::fetch_index_html()
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(calendario::parse_years(&html))
 }

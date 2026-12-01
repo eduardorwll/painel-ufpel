@@ -1,4 +1,5 @@
 use crate::models::AcademicCalendar;
+use regex::Regex;
 use scraper::{Element, Html, Selector};
 
 const INDEX_URL: &str = "https://wp.ufpel.edu.br/cra/calendarios-academicos/";
@@ -13,6 +14,45 @@ fn client() -> reqwest::Client {
 pub async fn fetch_calendar_html(ano: i32) -> Result<String, reqwest::Error> {
     let url = format!("{INDEX_URL}calendario-academico-{ano}/");
     client().get(url).send().await?.text().await
+}
+
+/// Busca o índice de calendários acadêmicos publicados pelo CRA.
+pub async fn fetch_index_html() -> Result<String, reqwest::Error> {
+    client().get(INDEX_URL).send().await?.text().await
+}
+
+/// Extrai os anos disponíveis no índice (`<h2>2026</h2>` e links
+/// `calendario-academico-2026`), em ordem crescente e sem repetições.
+pub fn parse_years(html: &str) -> Vec<i32> {
+    let doc = Html::parse_document(html);
+    let h2_sel = Selector::parse("h2").unwrap();
+    let link_sel = Selector::parse("a[href*='calendario-academico-']").unwrap();
+    let re_link = Regex::new(r"calendario-academico-(\d{4})").unwrap();
+
+    let mut years: Vec<i32> = Vec::new();
+
+    for heading in doc.select(&h2_sel) {
+        let text = heading.text().collect::<String>();
+        let trimmed = text.trim();
+        if let Ok(year) = trimmed.parse::<i32>() {
+            if (1900..=2200).contains(&year) {
+                years.push(year);
+            }
+        }
+    }
+
+    for link in doc.select(&link_sel) {
+        let href = link.value().attr("href").unwrap_or("");
+        if let Some(caps) = re_link.captures(href) {
+            if let Ok(year) = caps[1].parse::<i32>() {
+                years.push(year);
+            }
+        }
+    }
+
+    years.sort_unstable();
+    years.dedup();
+    years
 }
 
 fn parse_month(text: &str) -> Option<u32> {
@@ -159,5 +199,36 @@ mod tests {
         assert_eq!(parse_month("Dezembro / 2026"), Some(12));
         assert_eq!(parse_day("01 Quinta"), Some(1));
         assert_eq!(parse_day(""), None);
+    }
+
+    const INDEX_FIXTURE: &str = r#"
+    <div class="entry-content">
+      <h2>2027</h2>
+      <ul>
+        <li><a href="https://wp.ufpel.edu.br/cra/calendarios-academicos/calendario-academico-2027/">Calendário 2027</a></li>
+      </ul>
+      <h2>2026</h2>
+      <ul>
+        <li><a href="https://wp.ufpel.edu.br/cra/calendarios-academicos/calendario-academico-2026/">Calendário 2026</a></li>
+      </ul>
+      <h2>2025</h2>
+      <ul>
+        <li><a href="https://wp.ufpel.edu.br/cra/calendarios-academicos/calendario-academico-2025/">Calendário 2025</a></li>
+      </ul>
+      <h2>Outros calendários</h2>
+      <p><a href="https://wp.ufpel.edu.br/cra/calendarios-academicos/">Voltar ao índice</a></p>
+    </div>"#;
+
+    #[test]
+    fn parses_index_years() {
+        assert_eq!(parse_years(INDEX_FIXTURE), vec![2025, 2026, 2027]);
+    }
+
+    #[test]
+    fn parses_years_without_duplicates() {
+        let html = r#"<h2>2026</h2>
+        <a href="/cra/calendarios-academicos/calendario-academico-2026/">2026</a>"#;
+        assert_eq!(parse_years(html), vec![2026]);
+        assert!(parse_years("<p>nada aqui</p>").is_empty());
     }
 }

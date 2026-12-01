@@ -78,3 +78,44 @@ pub struct AcademicCalendar {
     pub fim: String,
     pub recessos: Vec<String>,
 }
+
+/// Projeto (ensino, extensão ou pesquisa) vinculado a um servidor da UFPel.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjetoResumo {
+    pub id: String,
+    pub titulo: String,
+    /// "ENSINO" | "EXTENSAO" | "PESQUISA"
+    pub tipo: String,
+    pub inicio: String,
+    pub fim: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ch: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coordenador: Option<String>,
+}
+
+/// Disciplina ofertada por um professor em um período letivo.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct DisciplinaMin {
+    pub codigo: String,
+    pub nome: String,
+    pub periodo: String,
+}
+
+/// Perfil público de um servidor, montado a partir das abas da página
+/// institucional (dados cadastrais, Lattes, projetos e disciplinas).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfessorPerfil {
+    pub id: String,
+    pub nome: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub formacao: Option<String>,
+    pub areas: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lattes_url: Option<String>,
+    pub projetos: Vec<ProjetoResumo>,
+    pub disciplinas: Vec<DisciplinaMin>,
+}

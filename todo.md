@@ -82,4 +82,4 @@
 - [x] **P7** `CHANGELOG.md` + `CONTRIBUTING.md` (ícones/auto-update/assinatura pendentes)
 - [ ] **P1** OAuth: validar no desktop + **rotacionar secret** + publicar app (interativo)
 - [ ] **P2** IA: validar com **chave/base URL reais** (interativo)
-- [ ] **P3** Scrapers reais: professor/projetos/outros cursos + índice dinâmico de anos
+- [~] **P3** Scrapers reais: [x] professor + [x] índice de anos · [ ] projetos/catálogo e outros cursos reais (amostra)
