@@ -82,7 +82,7 @@
   - Verify: `cargo test`.
 - [x] **E3 · botão "Reindexar base"** — Configurações chama `chat_reindex` e atualiza o status.
   - Verify: Playwright.
-- [x] **E4 · grafo no CI** — workflow `grafo.yml` (dispatch + reutilizável) gera com `qwen4-max`, valida e sobe artifact; `release.yml` depende dele e baixa o asset. `bundle.resources` inclui `assets/graph.json` (placeholder versionado).
+- [x] **E4 · grafo no CI** — workflow `grafo.yml` (dispatch + reutilizável) gera com `qwen4-max` e `--token-budget 20000`, valida e sobe artifact; `release.yml` depende dele e baixa o asset. CI verde: **1465 nós / 3000 arestas / 86 comunidades** (4/46 docs omitidos, aceitável). `bundle.resources` inclui `assets/graph.json` (placeholder versionado).
       não for gerado.
 - [x] **E5 · scrapers sob demanda no chat** — busca local vazia → pede permissão → dispara o
       módulo scraper → reindexa.
