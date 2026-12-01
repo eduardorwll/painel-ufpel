@@ -168,6 +168,21 @@ pub fn list_historico(db: State<'_, Db>) -> Result<Vec<GradeOficial>, String> {
     Ok(repository::load_historico(&conn).unwrap_or_default())
 }
 
+#[tauri::command]
+pub fn export_ics(content: String, default_name: String) -> Result<Option<String>, String> {
+    let path = rfd::FileDialog::new()
+        .set_file_name(&default_name)
+        .add_filter("iCalendar", &["ics"])
+        .save_file();
+    match path {
+        Some(p) => {
+            std::fs::write(&p, content).map_err(|e| e.to_string())?;
+            Ok(Some(p.to_string_lossy().to_string()))
+        }
+        None => Ok(None),
+    }
+}
+
 fn professor_key(id: &str) -> String {
     format!("professor:{id}")
 }

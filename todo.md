@@ -117,7 +117,7 @@
 
 ## 🚧 Fase V2.5 · UI polish + export (`ui-polish` + `export-ics`)
 
-> ✅ Task 17 (drag z-index/drop zone), 18 (pré-requisito visível), 19 (sidebar centralizada). ⏳ Task 20/21/22.
+> ✅ Task 17/18/19/20/21 (drag, pré-req, sidebar, flexbox, .ics com destino). ⏳ Task 22 (break-ui manual).
 
 ### Task 17 — Drag & drop (fix)
 - **Acceptance:** pill **não some atrás do calendário** (z-index) e a **drop zone** fica clara; drop adiciona pela turma escolhida.

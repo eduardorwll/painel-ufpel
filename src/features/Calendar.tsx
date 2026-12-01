@@ -13,7 +13,7 @@ import { Badge, Button, Card, Input, Select } from "../components/ui";
 import { cn } from "../lib/cn";
 import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } from "../lib/grade";
 import { generateICS } from "../lib/ics";
-import { saveGradeOficial } from "../lib/data";
+import { exportIcs, inTauri, saveGradeOficial } from "../lib/data";
 import { findDiscipline } from "../lib/sample-data";
 import type { AcademicCalendar, Course, Dia, Discipline } from "../lib/types";
 import { useAppStore } from "../store/app-store";
@@ -192,7 +192,7 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
     if (d.turmas[0]) addSelecionada({ disciplinaCodigo: d.codigo, turmaId: d.turmas[0].id });
   }
 
-  function exportICS() {
+  async function exportICS() {
     const events = grade.map((s) => ({
       uid: `${s.disciplina.codigo}-${s.turma.identificador}`,
       summary: `${s.disciplina.nome} (${s.turma.identificador})`,
@@ -203,6 +203,11 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
       recessos: calendar.recessos,
     }));
     const ics = generateICS(events);
+    if (inTauri) {
+      const saved = await exportIcs(ics, "e-ufpel.ics");
+      setMsg(saved ? `Arquivo salvo em ${saved}` : "Exportação cancelada.");
+      return;
+    }
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

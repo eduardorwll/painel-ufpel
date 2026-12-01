@@ -27,6 +27,7 @@ rand = "0.8"
 urlencoding = "2"
 tiny_http = "0.12"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+rfd = { version = "0.15", default-features = false, features = ["gtk3"] }
 
 [profile.release]
 codegen-units = 1

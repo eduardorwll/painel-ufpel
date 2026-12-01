@@ -122,4 +122,12 @@ export async function listHistorico(): Promise<GradeOficial[]> {
   return invoke<GradeOficial[]>("list_historico");
 }
 
+export async function exportIcs(
+  content: string,
+  defaultName = "e-ufpel.ics",
+): Promise<string | null> {
+  if (!inTauri) return null;
+  return invoke<string | null>("export_ics", { content, defaultName });
+}
+
 export { allDisciplines };

@@ -39,6 +39,7 @@ pub fn run() {
             commands::save_grade_oficial,
             commands::get_grade_oficial,
             commands::list_historico,
+            commands::export_ics,
             google::google_set_credentials,
             google::google_status,
             google::google_connect,

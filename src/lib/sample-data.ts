@@ -206,8 +206,8 @@ export const sampleCourse: Course = {
 export const sampleCalendar: AcademicCalendar = {
   ano: 2026,
   inicio: "2026-08-03",
-  fim: "2026-12-19",
-  recessos: ["2026-09-07", "2026-10-12", "2026-11-02"],
+  fim: "2026-12-12",
+  recessos: ["2026-09-07", "2026-10-12", "2026-11-02", "2026-11-20"],
 };
 
 export function allDisciplines(course: Course): Discipline[] {
