@@ -1,4 +1,12 @@
-import type { AcademicCalendar, Course, Discipline, TimeBlock, Turma } from "./types";
+import type {
+  AcademicCalendar,
+  Course,
+  Discipline,
+  ProfessorPerfil,
+  ProjetoResumo,
+  TimeBlock,
+  Turma,
+} from "./types";
 
 const T = (dia: TimeBlock["dia"], inicio: string, fim: string): TimeBlock => ({ dia, inicio, fim });
 
@@ -210,3 +218,201 @@ export function allDisciplines(course: Course): Discipline[] {
 export function findDiscipline(course: Course, codigo: string): Discipline | undefined {
   return allDisciplines(course).find((x) => x.codigo === codigo);
 }
+
+export const sampleProfessores: ProfessorPerfil[] = [
+  {
+    id: "132456",
+    nome: "GUILHERME TOMASCHEWSKI NETTO",
+    formacao:
+      "Doutorado em Oceanologia (FURG, 2019) · Mestrado em Computação (UFRGS, 2000) · Graduação em Ciência da Computação (UCPel, 1995)",
+    areas: ["Sistemas de Computação", "Sistemas ciberfísicos"],
+    lattesUrl: "http://lattes.cnpq.br/5706816490232270",
+    projetos: [
+      {
+        id: "u7901",
+        titulo: "Gurias da Comp",
+        tipo: "EXTENSAO",
+        inicio: "2024-03-31",
+        fim: "2030-03-31",
+        ch: 1,
+        coordenador: "GUILHERME TOMASCHEWSKI NETTO",
+      },
+      {
+        id: "u9876",
+        titulo: "Semana Acadêmica da Computação (SACOMP)",
+        tipo: "EXTENSAO",
+        inicio: "2025-07-08",
+        fim: "2028-07-07",
+        ch: 12,
+      },
+      {
+        id: "u1506",
+        titulo: "Programa de Monitoria da UFPel",
+        tipo: "ENSINO",
+        inicio: "2019-04-01",
+        fim: "2027-02-01",
+        ch: 5,
+      },
+    ],
+    disciplinas: [
+      { codigo: "22000294", nome: "ALGORITMOS E PROGRAMAÇÃO", periodo: "2026/2" },
+      { codigo: "22000207", nome: "LABORATÓRIO DE COMPUTAÇÃO", periodo: "2026/2" },
+      { codigo: "22000296", nome: "PROGRAMAÇÃO DE COMPUTADORES", periodo: "2026/2" },
+    ],
+  },
+  {
+    id: "18899",
+    nome: "DAIANE FONSECA FREITAS",
+    formacao: "Mestrado em Computação · Graduação em Ciência da Computação",
+    areas: ["Engenharia de Software", "Educação em Computação"],
+    projetos: [
+      {
+        id: "p-daiane-1",
+        titulo: "Práticas de Programação para Ingressantes",
+        tipo: "ENSINO",
+        inicio: "2024-03-01",
+        fim: "2026-12-31",
+        ch: 4,
+        coordenador: "DAIANE FONSECA FREITAS",
+      },
+    ],
+    disciplinas: [
+      { codigo: "22000294", nome: "ALGORITMOS E PROGRAMAÇÃO", periodo: "2026/2" },
+      { codigo: "22000296", nome: "PROGRAMAÇÃO DE COMPUTADORES", periodo: "2026/2" },
+    ],
+  },
+  {
+    id: "33068",
+    nome: "ANA MARILZA PERNAS FLEISCHMANN",
+    formacao: "Doutorado em Computação · Mestrado em Computação",
+    areas: ["Sistemas Distribuídos", "Internet das Coisas", "Visão Computacional"],
+    projetos: [
+      {
+        id: "p-ana-1",
+        titulo: "Pesquisa em Visão Computacional e IoT",
+        tipo: "PESQUISA",
+        inicio: "2024-01-01",
+        fim: "2026-12-31",
+        ch: 8,
+        coordenador: "ANA MARILZA PERNAS FLEISCHMANN",
+      },
+      {
+        id: "p-ana-2",
+        titulo: "Laboratório de Sistemas Embarcados",
+        tipo: "ENSINO",
+        inicio: "2023-03-01",
+        fim: "2026-03-01",
+        ch: 6,
+      },
+    ],
+    disciplinas: [
+      { codigo: "22000196", nome: "INTRODUÇÃO À CIÊNCIA DA COMPUTAÇÃO", periodo: "2026/2" },
+      { codigo: "22000270", nome: "SISTEMAS OPERACIONAIS", periodo: "2026/1" },
+    ],
+  },
+  {
+    id: "27452",
+    nome: "LUCIANO VOLCAN AGOSTINI",
+    formacao: "Doutorado em Computação (UFRGS) · Mestrado em Computação (UFRGS)",
+    areas: ["Arquitetura de Computadores", "Projeto de Circuitos Integrados"],
+    projetos: [
+      {
+        id: "p-luciano-1",
+        titulo: "Pesquisa em Arquiteturas de Hardware Dedicado",
+        tipo: "PESQUISA",
+        inicio: "2023-01-01",
+        fim: "2027-12-31",
+        ch: 10,
+        coordenador: "LUCIANO VOLCAN AGOSTINI",
+      },
+    ],
+    disciplinas: [
+      { codigo: "22000181", nome: "ARQUITETURA E ORGANIZAÇÃO DE COMPUTADORES I", periodo: "2026/2" },
+      { codigo: "22000182", nome: "ARQUITETURA E ORGANIZAÇÃO DE COMPUTADORES II", periodo: "2026/1" },
+    ],
+  },
+];
+
+export const sampleProjetos: ProjetoResumo[] = [
+  {
+    id: "u7901",
+    titulo: "Gurias da Comp",
+    tipo: "EXTENSAO",
+    inicio: "2024-03-31",
+    fim: "2030-03-31",
+    ch: 1,
+    coordenador: "GUILHERME TOMASCHEWSKI NETTO",
+  },
+  {
+    id: "u6411",
+    titulo: "Veículo aquático não tripulado para monitoramento ambiental",
+    tipo: "PESQUISA",
+    inicio: "2023-02-06",
+    fim: "2027-02-06",
+    coordenador: "GUILHERME TOMASCHEWSKI NETTO",
+  },
+  {
+    id: "u9876",
+    titulo: "Semana Acadêmica da Computação (SACOMP)",
+    tipo: "EXTENSAO",
+    inicio: "2025-07-08",
+    fim: "2028-07-07",
+    ch: 12,
+  },
+  {
+    id: "u1506",
+    titulo: "Programa de Monitoria da UFPel",
+    tipo: "ENSINO",
+    inicio: "2019-04-01",
+    fim: "2027-02-01",
+    ch: 5,
+  },
+  {
+    id: "p-ana-1",
+    titulo: "Pesquisa em Visão Computacional e IoT",
+    tipo: "PESQUISA",
+    inicio: "2024-01-01",
+    fim: "2026-12-31",
+    ch: 8,
+    coordenador: "ANA MARILZA PERNAS FLEISCHMANN",
+  },
+];
+
+export const sampleOtherCourses: Course[] = [
+  {
+    codigo: "3910",
+    nome: "Engenharia de Computação",
+    semestres: [
+      {
+        numero: 1,
+        disciplinas: [
+          d("22000294", "ALGORITMOS E PROGRAMAÇÃO", "OBRIGATORIA", 4, 60, 1, [], autoTurmas("22000294", 1)),
+          d("22000296", "PROGRAMAÇÃO DE COMPUTADORES", "OBRIGATORIA", 4, 60, 1, [], autoTurmas("22000296", 2)),
+        ],
+      },
+      {
+        numero: 2,
+        disciplinas: [
+          d("22000297", "ALGORITMOS E ESTRUTURAS DE DADOS I", "OBRIGATORIA", 4, 60, 2, ["22000296"], autoTurmas("22000297", 3)),
+          d("22000181", "ARQUITETURA E ORGANIZAÇÃO DE COMPUTADORES I", "OBRIGATORIA", 4, 60, 2, [], autoTurmas("22000181", 4)),
+        ],
+      },
+    ],
+    optativas: [],
+    complementares: [],
+  },
+  {
+    codigo: "6100",
+    nome: "Engenharia de Materiais",
+    semestres: [
+      {
+        numero: 1,
+        disciplinas: [
+          d("22000294", "ALGORITMOS E PROGRAMAÇÃO", "OBRIGATORIA", 4, 60, 1, [], autoTurmas("22000294", 5)),
+        ],
+      },
+    ],
+    optativas: [],
+    complementares: [],
+  },
+];

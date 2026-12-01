@@ -5,6 +5,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   Moon,
+  Network,
   PanelLeftClose,
   PanelLeftOpen,
   Sun,
@@ -20,7 +21,8 @@ export type TabId =
   | "disciplina"
   | "perfil"
   | "notas"
-  | "cockpit";
+  | "cockpit"
+  | "ecossistema";
 
 const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -29,6 +31,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "perfil", label: "Perfil", icon: User },
   { id: "notas", label: "Notas", icon: GraduationCap },
   { id: "cockpit", label: "Cockpit", icon: Gauge },
+  { id: "ecossistema", label: "Ecossistema", icon: Network },
 ];
 
 interface Props {

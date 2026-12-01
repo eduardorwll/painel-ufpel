@@ -71,3 +71,23 @@ export interface AcademicCalendar {
   fim: string; // YYYY-MM-DD
   recessos: string[];
 }
+
+export interface ProjetoResumo {
+  id: string;
+  titulo: string;
+  tipo: "ENSINO" | "EXTENSAO" | "PESQUISA";
+  inicio: string;
+  fim: string;
+  ch?: number;
+  coordenador?: string;
+}
+
+export interface ProfessorPerfil {
+  id: string;
+  nome: string;
+  formacao?: string;
+  areas?: string[];
+  lattesUrl?: string;
+  projetos: ProjetoResumo[];
+  disciplinas: { codigo: string; nome: string; periodo: string }[];
+}

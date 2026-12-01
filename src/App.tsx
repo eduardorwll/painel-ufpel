@@ -7,6 +7,7 @@ import { Calendar } from "./features/Calendar";
 import { Cockpit } from "./features/Cockpit";
 import { Dashboard } from "./features/Dashboard";
 import { Disciplina } from "./features/Disciplina";
+import { Ecosystem } from "./features/Ecosystem";
 import { Grades } from "./features/Grades";
 import { Matriz } from "./features/Matriz";
 import { Profile } from "./features/Profile";
@@ -72,6 +73,7 @@ export default function App() {
               {tab === "perfil" && <Profile course={course} />}
               {tab === "notas" && <Grades course={course} />}
               {tab === "cockpit" && <Cockpit course={course} />}
+              {tab === "ecossistema" && <Ecosystem />}
             </motion.div>
           </AnimatePresence>
         </main>

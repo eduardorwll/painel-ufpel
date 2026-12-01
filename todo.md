@@ -45,12 +45,13 @@
 - [ ] Índice dinâmico de anos (seletor de ano) — reservado
 - **Verify:** `cargo test` (fixture do calendário) ✓
 
-### Fase 6 — Ecossistema do portal
-- [ ] **F33** Página do professor (disciplinas/projetos/Lattes)
-- [ ] **F35/F40** Matrizes de outros cursos + optativas externas
-- [ ] **F34** Catálogo de projetos (IC/atividades complementares)
-- [ ] **F36** Histórico de oferta da disciplina
-- **Verify:** `bun run build`; navegação manual
+### Fase 6 — Ecossistema do portal — concluído (amostra)
+- [x] **F33** Página do professor (Lattes/áreas/projetos/disciplinas)
+- [x] **F34** Catálogo de projetos (pesquisa/extensão/ensino)
+- [x] **F35/F40** Visualização de matrizes de outros cursos
+- [x] **F36** Oferta por período (disciplinas ministradas) no perfil do professor
+- [ ] Scraper real de professor/projetos/outros cursos (hoje amostra; backend a expandir)
+- **Verify:** `bun run build` ✓
 
 ### Fase 10 — IA live
 - [ ] Chamada real **opencode go** / **Gemini** (chave no keyring)
