@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { useAppStore } from "../store/app-store";
 import type { AcademicCalendar, Course, Discipline, ProfessorPerfil } from "./types";
 import {
   allDisciplines,
@@ -15,6 +16,24 @@ export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in
  * Camada de dados: usa o backend Tauri quando disponível; caso contrário
  * (ex.: `bun run dev` no navegador) cai nos dados de exemplo.
  */
+export interface CursoResumo {
+  codigo: string;
+  nome: string;
+  nivel: string;
+  grau: string;
+  turno: string;
+}
+
+/** Lista todos os cursos (desktop) ou uma amostra (web). */
+export async function listCursos(): Promise<CursoResumo[]> {
+  if (inTauri) return invoke<CursoResumo[]>("list_cursos");
+  return [
+    { codigo: "3900", nome: "Ciência da Computação", nivel: "Graduação", grau: "Bacharelado", turno: "Integral" },
+    { codigo: "3910", nome: "Engenharia de Computação", nivel: "Graduação", grau: "Bacharelado", turno: "Integral" },
+    { codigo: "4510", nome: "Administração", nivel: "Graduação", grau: "Bacharelado", turno: "Vespertino" },
+  ];
+}
+
 export async function loadCourse(): Promise<Course> {
   // break-ui (dev-only): ?data=worst troca a fonte de dados no boundary.
   if (
@@ -23,6 +42,22 @@ export async function loadCourse(): Promise<Course> {
     new URLSearchParams(window.location.search).get("data") === "worst"
   ) {
     return worstCourse;
+  }
+  const codigo = useAppStore.getState().cursoCodigo || "3900";
+  if (inTauri) {
+    // Usa o cache se já for o curso escolhido; senão raspa o curso escolhido.
+    try {
+      const cached = await invoke<Course>("get_course");
+      if (cached.codigo === codigo) return cached;
+    } catch {
+      /* sem cache */
+    }
+    try {
+      await invoke<Course>("scrape_course", { codigo });
+      return await invoke<Course>("get_course");
+    } catch {
+      /* cai no fallback */
+    }
   }
   if (inTauri) {
     try {
@@ -80,9 +115,10 @@ export interface DataStatus {
 }
 
 /** Dispara a varredura do portal (somente no desktop/Tauri). */
-export async function scrapeCourse(): Promise<{ semestres: number; disciplinas: number } | null> {
+export async function scrapeCourse(codigo?: string): Promise<{ semestres: number; disciplinas: number } | null> {
   if (!inTauri) return null;
-  const c = await invoke<Course>("scrape_course");
+  const alvo = codigo ?? useAppStore.getState().cursoCodigo ?? "3900";
+  const c = await invoke<Course>("scrape_course", { codigo: alvo });
   const disciplinas =
     c.semestres.reduce((acc, s) => acc + s.disciplinas.length, 0) +
     c.optativas.length +

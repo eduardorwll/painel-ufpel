@@ -89,7 +89,11 @@ pub fn parse_course_detail(html: &str) -> Option<CursoDetalhe> {
     let ficha = ficha_map(&doc);
 
     // A matriz é reaproveitada do parser existente (mesma estrutura do portal).
-    let course = scraper::parse_course(html, Vec::new());
+    let codigo_matriz = ficha
+        .get("Código UFPel")
+        .cloned()
+        .unwrap_or_default();
+    let course = scraper::parse_course(html, Vec::new(), &codigo_matriz);
     let semestres = course.semestres.len() as i32;
     let disciplinas = course
         .semestres

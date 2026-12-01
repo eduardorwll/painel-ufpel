@@ -34,7 +34,7 @@
 
 - [ ] **B1 · `navigation` (parcial ✅)** — rodapé com **Configurações só ícone** e **tema como interruptor** (`role=switch`, knob sol/lua) feitos; **falta** categorias e remover as abas Histórico/Ecossistema.
   - Verify: Playwright `tema é um interruptor no rodapé da sidebar` + `Configurações` acessível por nome.
-- [ ] **B2 · `onboarding`** — gaveta com todos os cursos (busca/filtros) + meta estática.
+- [x] **B2 · `onboarding`** — gaveta com todos os cursos (busca/filtros) + meta estática.
   - Verify: Playwright (seleciona curso e persiste).
 - [ ] **B3 · `disciplinas-page`** — aba "Disciplinas" (índice/filtros, sem adicionar; detalhe on-demand).
   - Verify: Playwright + `cargo test`.

@@ -1,12 +1,46 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Card, Input, Slider } from "../components/ui";
+import { listCursos, type CursoResumo } from "../lib/data";
 import { CURSO_SEMESTRES, useAppStore } from "../store/app-store";
+
+const PADRAO: CursoResumo = {
+  codigo: "3900",
+  nome: "Ciência da Computação",
+  nivel: "Graduação",
+  grau: "Bacharelado",
+  turno: "Integral",
+};
 
 export function Onboarding() {
   const setOnboarding = useAppStore((s) => s.setOnboarding);
   const [nome, setNome] = useState("");
-  const [curso, setCurso] = useState("Ciência da Computação");
   const [semestre, setSemestre] = useState(1);
+  const [cursos, setCursos] = useState<CursoResumo[]>([PADRAO]);
+  const [selecionado, setSelecionado] = useState<CursoResumo>(PADRAO);
+  const [aberto, setAberto] = useState(false);
+  const [busca, setBusca] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    void listCursos()
+      .then((lista) => {
+        if (alive && lista.length > 0) setCursos(lista);
+      })
+      .catch(() => {
+        /* mantém o padrão */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const filtrados = useMemo(() => {
+    const q = busca.trim().toLowerCase();
+    if (!q) return cursos;
+    return cursos.filter(
+      (c) => c.nome.toLowerCase().includes(q) || c.codigo.includes(q),
+    );
+  }, [cursos, busca]);
 
   return (
     <div className="flex min-h-full items-center justify-center bg-[#f2f3f5] p-6 dark:bg-slate-950">
@@ -17,7 +51,7 @@ export function Onboarding() {
           onSubmit={(e) => {
             e.preventDefault();
             if (!nome.trim()) return;
-            setOnboarding(nome.trim(), curso.trim() || "Ciência da Computação", semestre);
+            setOnboarding(nome.trim(), selecionado.nome, semestre, selecionado.codigo);
           }}
         >
           <div>
@@ -39,12 +73,61 @@ export function Onboarding() {
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-sm">
+          <div className="relative flex flex-col gap-1 text-sm">
             <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Curso
             </span>
-            <Input value={curso} onChange={(e) => setCurso(e.target.value)} />
-          </label>
+            <button
+              type="button"
+              aria-label="Escolher curso"
+              aria-expanded={aberto}
+              onClick={() => setAberto((a) => !a)}
+              className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-left text-sm transition hover:border-[#00408f] active:scale-[0.995] dark:border-slate-700 dark:bg-slate-950"
+            >
+              <span className="truncate">
+                {selecionado.nome}{" "}
+                <span className="text-slate-400">({selecionado.codigo})</span>
+              </span>
+              <span className="text-slate-400">▾</span>
+            </button>
+
+            {aberto && (
+              <div
+                data-testid="curso-drawer"
+                className="absolute left-0 right-0 top-full z-20 mt-1 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+              >
+                <Input
+                  autoFocus
+                  value={busca}
+                  onChange={(e) => setBusca(e.target.value)}
+                  placeholder="Buscar curso…"
+                  className="mb-2"
+                />
+                <div className="max-h-56 space-y-1 overflow-y-auto">
+                  {filtrados.length === 0 && (
+                    <p className="px-2 py-1 text-xs text-slate-500">Nenhum curso encontrado.</p>
+                  )}
+                  {filtrados.slice(0, 80).map((c) => (
+                    <button
+                      key={c.codigo}
+                      type="button"
+                      onClick={() => {
+                        setSelecionado(c);
+                        setAberto(false);
+                        setBusca("");
+                      }}
+                      className="flex w-full flex-col items-start rounded-lg px-2 py-1.5 text-left text-sm transition hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
+                      <span className="truncate font-medium">{c.nome}</span>
+                      <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                        {c.codigo} · {c.nivel} · {c.grau} · {c.turno}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
 
           <div>
             <div className="flex items-baseline gap-1">

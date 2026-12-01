@@ -22,6 +22,8 @@ interface AppState {
   theme: "light" | "dark";
   nome: string;
   curso: string;
+  /** Código UFPel do curso escolhido no onboarding. */
+  cursoCodigo: string;
   onboarded: boolean;
   semestreAtual: number;
   metaFormatura: number;
@@ -35,7 +37,7 @@ interface AppState {
   aiBaseUrl: string;
   aiModel: string;
   toggleTheme: () => void;
-  setOnboarding: (nome: string, curso: string, semestre: number) => void;
+  setOnboarding: (nome: string, curso: string, semestre: number, cursoCodigo?: string) => void;
   setPerfil: (p: Partial<Pick<AppState, "semestreAtual" | "metaFormatura" | "tetoCreditos">>) => void;
   addSelecionada: (s: TurmaSelecionada) => void;
   removeSelecionada: (disciplinaCodigo: string) => void;
@@ -54,6 +56,7 @@ const initial = {
   theme: "dark" as const,
   nome: "",
   curso: "Ciência da Computação",
+  cursoCodigo: "3900",
   onboarded: false,
   semestreAtual: 1,
   metaFormatura: CURSO_SEMESTRES,
@@ -72,8 +75,8 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       ...initial,
       toggleTheme: () => set((s) => ({ theme: s.theme === "dark" ? "light" : "dark" })),
-      setOnboarding: (nome, curso, semestre) =>
-        set({ nome, curso, semestreAtual: semestre, onboarded: true }),
+      setOnboarding: (nome, curso, semestre, cursoCodigo = "3900") =>
+        set({ nome, curso, cursoCodigo, semestreAtual: semestre, onboarded: true }),
       setPerfil: (p) => set(p),
       addSelecionada: (s) =>
         set((st) => ({
@@ -114,6 +117,7 @@ export const useAppStore = create<AppState>()(
         if (p.onboarded === undefined) p.onboarded = true;
         if (p.nome === undefined) p.nome = "";
         if (p.curso === undefined) p.curso = "Ciência da Computação";
+        if (p.cursoCodigo === undefined) p.cursoCodigo = "3900";
         return p as unknown as AppState;
       },
     },

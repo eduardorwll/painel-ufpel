@@ -13,6 +13,17 @@ pub(crate) fn client() -> reqwest::Client {
         .expect("http client")
 }
 
+pub async fn fetch_course_html_for(codigo: &str) -> Result<String, reqwest::Error> {
+    client()
+        .get(format!(
+            "https://institucional.ufpel.edu.br/cursos/cod/{codigo}"
+        ))
+        .send()
+        .await?
+        .text()
+        .await
+}
+
 pub async fn fetch_course_html() -> Result<String, reqwest::Error> {
     client().get(COURSE_URL).send().await?.text().await
 }
@@ -201,7 +212,7 @@ pub fn parse_course_turmas(html: &str) -> Vec<Turma> {
 }
 
 /// Matriz curricular da página do curso, com as turmas já anexadas.
-pub fn parse_course(html: &str, turmas: Vec<Turma>) -> Course {
+pub fn parse_course(html: &str, turmas: Vec<Turma>, codigo: &str) -> Course {
     let doc = Html::parse_document(html);
     let acc_sel = Selector::parse("#curriculo .accordion").unwrap();
     let header_sel = Selector::parse("h3[data-control]").unwrap();
@@ -294,9 +305,17 @@ pub fn parse_course(html: &str, turmas: Vec<Turma>) -> Course {
 
     semestres.sort_by_key(|s| s.numero);
 
+    let nome_sel = Selector::parse(".ficha-dados .ficha-campo.caps.maior").unwrap();
+    let nome = doc
+        .select(&nome_sel)
+        .next()
+        .map(|e| e.text().collect::<String>().trim().to_string())
+        .filter(|n| !n.is_empty())
+        .unwrap_or_else(|| codigo.to_string());
+
     Course {
-        codigo: "3900".to_string(),
-        nome: "Ciência da Computação".to_string(),
+        codigo: codigo.to_string(),
+        nome,
         semestres,
         optativas,
         complementares,

@@ -23,10 +23,13 @@ pub fn get_course(db: State<'_, Db>) -> Result<Course, String> {
 }
 
 #[tauri::command]
-pub async fn scrape_course(db: State<'_, Db>) -> Result<Course, String> {
-    let html = scraper::fetch_course_html().await.map_err(|e| e.to_string())?;
+pub async fn scrape_course(db: State<'_, Db>, codigo: Option<String>) -> Result<Course, String> {
+    let codigo = codigo.unwrap_or_else(|| "3900".to_string());
+    let html = scraper::fetch_course_html_for(&codigo)
+        .await
+        .map_err(|e| e.to_string())?;
     let turmas = scraper::parse_course_turmas(&html);
-    let course = scraper::parse_course(&html, turmas);
+    let course = scraper::parse_course(&html, turmas, &codigo);
     {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
         repository::save_course(&conn, &course).map_err(|e| e.to_string())?;
@@ -668,7 +671,7 @@ pub async fn chat_ask(
 pub async fn chat_refresh(db: State<'_, Db>) -> Result<usize, String> {
     let html = scraper::fetch_course_html().await.map_err(|e| e.to_string())?;
     let turmas = scraper::parse_course_turmas(&html);
-    let course = scraper::parse_course(&html, turmas);
+    let course = scraper::parse_course(&html, turmas, "3900");
     let conn = db.0.lock().map_err(|e| e.to_string())?;
     repository::save_course(&conn, &course).map_err(|e| e.to_string())?;
     let json = serde_json::to_string(&course).map_err(|e| e.to_string())?;
