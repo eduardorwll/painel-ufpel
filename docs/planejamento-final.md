@@ -1,0 +1,194 @@
+# Planejamento Final — e-UFPEL v3 (Portal 1:1 + Chat de IA)
+
+> **Gates:** (1) mapeamento ✅ concluído — ver `mapeamento/REPORT.md`; (2) este planejamento
+> aguarda **averiguação do dono**; (3) checklist de execução só após confirmação.
+> **Base:** `docs/mapeamento-portal.md` §8 (RQ-01…RQ-17) + `mapeamento/REPORT.md`.
+> **Skills:** spec-driven-development (capability map + specs), planning-and-task-breakdown
+> (tarefas), api-and-interface-design (contratos), TDD (cada bug ganha teste antes do fix).
+
+---
+
+## 1. Capability Map (módulos estáveis)
+
+| Módulo (id) | Responsabilidade | Depende de |
+|---|---|---|
+| `scraper-core` | HTTP + rate-limit + **cache SQLite com TTL** + **GC** + erros humanizados | `persistence` |
+| `scraper-cursos` | índice + detalhe de curso; **meta de formatura** | `scraper-core` |
+| `scraper-disciplinas` | índice global + detalhe on-demand + **mapa codigo↔id** | `scraper-core` |
+| `scraper-professores` | índice + detalhe de servidor | `scraper-core` |
+| `scraper-projetos` | índice + detalhe (equipe/financeiro) | `scraper-core`, `scraper-professores` |
+| `scraper-unidades` | índice + hierarquia de unidade | `scraper-core` |
+| `scraper-calendario` | já existe; estender para anos dinâmicos | `scraper-core` |
+| `onboarding` | menu de gaveta com **todos os cursos** + meta estática | `scraper-cursos` |
+| `disciplinas-page` | aba "Disciplinas" (índice/filtros, sem adicionar) | `scraper-disciplinas` |
+| `projetos-page` | aba "Projetos" (lista/filtros/detalhe) | `scraper-projetos` |
+| `professores-page` | subcategoria "Ecossistema → Professores" | `scraper-professores` |
+| `simulador` | calendário simulado em tempo real + optativas de outros cursos | `scraper-disciplinas`, `calendar-grid` |
+| `grade` | visualizador/exportador + histórico em card lateral | `grade-official` |
+| `notas` | sem presets; salvar com confirmação condicional | `grades-ux` |
+| `config` | endpoints corretos + limpar cache + config de GC | `scraper-core`, `ai-config` |
+| `dashboard` | repaginado + botões por módulo scraper | todos os scrapers |
+| `navigation` | sidebar reorganizada (rodapé config+tema, categorias) | — |
+| `ia-chat` | chat flutuante (permissão/desfazer) + índice local + scrapers | todos os scrapers, `graft/prowl/graphify` |
+
+**Ordem de build (sem ciclos):**
+
+```
+scraper-core
+  └─ scraper-{cursos, disciplinas, professores, projetos, unidades}
+       ├─ onboarding · disciplinas-page · projetos-page · professores-page · dashboard
+       ├─ simulador (usa scraper-disciplinas)
+       ├─ grade · notas (não dependem de scraper, exceto histórico)
+       └─ config (limpar cache / GC)
+  └─ navigation (paralelo, só UI)
+  └─ ia-chat (por último: consome scrapers + índice)
+```
+
+---
+
+## 2. Contratos (api-and-interface-design)
+
+### 2.1 Comandos Tauri (novos)
+
+```
+list_cursos() -> Vec<CursoResumo>                 // índice completo (cache/TTL)
+get_curso(codigo) -> CursoDetalhe                 // + meta de formatura (nº semestres)
+list_disciplinas() -> Vec<DisciplinaResumo>       // índice global (codigo↔id)
+get_disciplina(id|codigo) -> DisciplinaDetalhe    // on-demand
+list_servidores() / get_servidor(id)
+list_projetos(filtros) / get_projeto(id)
+list_unidades() / get_unidade(id)
+scrape_status() -> { itens_por_tipo, idade_cache }  // para o Dashboard
+limpar_cache() -> ok                                // exceto curso configurado
+set_gc_period(unidade, valor)                       // dias/semanas/meses
+chat_ask(mensagens) -> Resposta                     // IA com contexto local
+chat_apply(acao, alvo, dados) -> { ok, undo_id }    // modificação autorizada
+chat_undo(undo_id) -> ok
+```
+
+### 2.2 Tipos-chave (novos)
+
+```ts
+CursoResumo { codigo, nome, nivel, grau, turno, unidade? }
+CursoDetalhe { ...CursoResumo, semestres: number, matriz: DisciplinaRef[] }
+DisciplinaResumo { codigo, id, nome, unidade }
+DisciplinaDetalhe { ...atual, id?: number, codigo: string }
+ProjetoResumo { id, titulo, categoria, unidade, areaCnpq?, inicio, fim }
+ProjetoDetalhe { ...ProjetoResumo, coordenador, resumo, objetivoGeral,
+                 justificativa?, metodologia?, indicadores?, equipe: Membro[],
+                 financeiro?: Financeiro }
+ServidorResumo/Detalhe · UnidadeResumo/Detalhe
+```
+
+### 2.3 Schema de cache (SQLite — `scraper-core`)
+
+`scraped(url PK, kind, id, json, fetched_at, last_access)` — TTL re-busca se
+`fetched_at > 1 dia`; GC remove `last_access > N meses`.
+
+---
+
+## 3. Tarefas (com checkpoint)
+
+> S/M = ≤ 5 arquivos. Cada tarefa: Acceptance / Verify / Deps / Files.
+
+### Fase A — Fundação de scraping
+
+- **A1 · `scraper-core`** — módulo HTTP + cache SQLite (TTL 1 dia) + GC (default 2 meses) + erros `{code,message}`.
+  - Verify: `cargo test` (TTL/GC com clock mock).
+  - Files: `src-tauri/src/scraper_core.rs`, `repository.rs`, `models.rs`.
+- **A2 · `scraper-cursos`** — `list_cursos` (índice 358) + `get_curso` (ficha + matriz + nº semestres).
+  - Verify: `cargo test` (fixture real) + `bun test`.
+  - Deps: A1 · Files: `src-tauri/src/scraper_cursos.rs`, `commands.rs`.
+- **A3 · `scraper-disciplinas`** — `list_disciplinas` (índice 7186) + `get_disciplina` on-demand + mapa `codigo↔id`.
+  - Verify: `cargo test` (fixture com as duas rotas).
+  - Deps: A1 · Files: `src-tauri/src/scraper_disciplinas.rs`, `commands.rs`.
+- **A4 · `scraper-professores`** — `list_servidores` + `get_servidor` (ficha + lattes + lotação).
+  - Verify: `cargo test`.
+  - Deps: A1 · Files: `src-tauri/src/scraper_servidores.rs`, `commands.rs`.
+- **A5 · `scraper-projetos`** — `list_projetos(filtros)` + `get_projeto` (ficha + objetivo + equipe + financeiro).
+  - Verify: `cargo test` (fixture com e sem financeiro).
+  - Deps: A1, A4 · Files: `src-tauri/src/scraper_projetos.rs`, `commands.rs`.
+- **A6 · `scraper-unidades`** — `list_unidades` + `get_unidade` (hierarquia).
+  - Verify: `cargo test`.
+  - Deps: A1 · Files: `src-tauri/src/scraper_unidades.rs`, `commands.rs`.
+
+**Checkpoint A:** `cargo test` verde; `scrape_status` reflete os 5 tipos; um índice real carregado
+em `< 2s` com cache.
+
+### Fase B — Navegação e páginas de índice
+
+- **B1 · `navigation`** — sidebar: Configurações só ícone no rodapé; tema como **interruptor**; categorias; remover aba "Histórico" e "Ecossistema" (vira subcategoria).
+  - Verify: `bun test` + Playwright (navegação).
+  - Files: `src/components/Sidebar.tsx`, `src/App.tsx`.
+- **B2 · `onboarding`** — menu de gaveta com todos os cursos (busca/filtros) + meta estática do curso escolhido.
+  - Verify: Playwright (seleciona curso e persiste).
+  - Deps: A2 · Files: `src/features/Onboarding.tsx`, `src/store/app-store.ts`.
+- **B3 · `disciplinas-page`** — aba "Disciplinas": índice com sort/filtros, abre página local (scrape on-demand).
+  - Verify: Playwright + `cargo test`.
+  - Deps: A3, B1 · Files: `src/features/Disciplinas.tsx` (novo), `src/features/Disciplina.tsx`.
+- **B4 · `projetos-page`** — aba "Projetos": lista/filtros/ordenação + detalhe (coordenador/equipe com links internos).
+  - Verify: Playwright + `cargo test`.
+  - Deps: A5, B1 · Files: `src/features/Projetos.tsx` (novo).
+- **B5 · `professores-page`** — subcategoria "Ecossistema → Professores": busca/filtros + resumo + lattes + projetos + disciplinas.
+  - Verify: Playwright.
+  - Deps: A4, B1 · Files: `src/features/Professores.tsx` (novo).
+
+**Checkpoint B:** navegação nova funcional; onboarding lista cursos reais; Disciplinas/Projetos/
+Professores abrem e buscam no portal com cache.
+
+### Fase C — Fluxo do aluno
+
+- **C1 · `simulador`** — embutir calendário simulado em tempo real; menu de arraste maior à esquerda; segunda subaba com optativas de outros cursos.
+  - Verify: Playwright (arrasta e vê na grade ao vivo) + `bun test`.
+  - Deps: A3 · Files: `src/features/Matriz.tsx`, `src/features/Calendar.tsx`.
+- **C2 · `grade`** — vira visualizador/exportador; histórico em card lateral; export ICS+Google juntos.
+  - Verify: Playwright (export).
+  - Deps: C1 · Files: `src/features/Calendar.tsx`, `src/features/Historico.tsx` (absorvido).
+- **C3 · `notas`** — remover presets; subtítulo amigável; escolha de semestre com confirmação condicional no salvar.
+  - Verify: `bun test` (store) + Playwright.
+  - Deps: C2 · Files: `src/features/Grades.tsx`, `src/store/app-store.ts`.
+- **C4 · `dashboard`** — repaginado (nomes descritivos) + botão por módulo scraper com descrição.
+  - Verify: Playwright.
+  - Deps: A1–A6 · Files: `src/features/Dashboard.tsx`.
+- **C5 · `config`** — corrigir endpoints; "Limpar cache"; config de GC (dias/semanas/meses, default 2 meses).
+  - Verify: `cargo test` (endpoint) + `bun test`.
+  - Deps: A1 · Files: `src/features/Configuracoes.tsx`, `src-tauri/src/ai.rs`, `commands.rs`.
+
+**Checkpoint C:** fluxo completo do aluno verde (onboarding → simulador → grade → notas → export).
+
+### Fase D — Chat de IA (RQ-05)
+
+- **D1 · base indexada** — indexar base local (páginas + links) com graft/prowl + `graphify`.
+- **D2 · `ia-chat`** — botão flutuante → janela direita; histórico em cache; **permissão booleana** para modificar; **desfazer**; executa scrapers em background sob demanda; verificação de atualização (< 1 dia) no início da sessão.
+  - Verify: Playwright (chat + undo) + `cargo test` (guard de permissão).
+  - Deps: A1–A6, C5 · Files: `src/features/Chat.tsx` (novo), `src-tauri/src/chat.rs`, `commands.rs`.
+
+**Checkpoint D:** chat responde a partir da base, pede permissão, aplica e desfaz.
+
+---
+
+## 4. Riscos e mitigações
+
+| Risco | Impacto | Mitigação |
+|---|---|---|
+| Layout do portal muda | scraper quebra | fixtures congelados + fallback IA + cache |
+| 14.043 entidades × TTL | tráfego | on-demand para detalhe; só índices no catálogo |
+| Dupla chave de disciplina | busca inconsistente | mapa `codigo↔id` persistido (A3) |
+| Chat modifica base sem controle | dados corrompidos | permissão booleana + undo + guard no backend |
+| Índice local (graft/graphify) caro | lentidão | indexar incrementalmente; só páginas sob demanda |
+
+## 5. Open questions (precisam de decisão antes da checklist)
+
+1. Disciplina: normalizar para `id` com `codigo` como alias, ou manter duas rotas no modelo?
+2. Projetos: confirmar seções (justificativa/metodologia/indicadores/financeiro) num projeto com
+   financeiro preenchido antes de A5.
+3. Servidores (2.771): detalhe on-demand como disciplinas, ou crawlear tudo no GC inicial?
+4. Onde o índice do chat (RQ-05) persiste: SQLite + graft/prowl + graphify — confirmar schema.
+
+---
+
+## 6. Fim do gate
+
+Este documento é o **planejamento final**. A checklist de execução (tarefas discretas com passos
+e evidências) só será escrita **após a confirmação do dono** sobre este plano e sobre as 4 open
+questions.

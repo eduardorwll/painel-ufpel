@@ -332,4 +332,6 @@ Ajustes de usabilidade pedidos após o MVP:
 - **Backlog de requisitos** (Adicionais OBRIGATÓRIOS `RQ-01`…`RQ-17`) está catalogado em
   `docs/mapeamento-portal.md` §8 e será desdobrado em tarefas no planejamento final.
 
-**Estado:** fase 1 (plano) escrita; aguardando revisão do dono antes de executar o mapeamento.
+**Estado:** fase 1 (plano) e **fase 2 (mapeamento) concluídas**; fase 3 (planejamento final) escrita
+em [`docs/planejamento-final.md`](file:///home/eduardorwll/Projects/Sandbox/src/painel-ufpel/docs/planejamento-final.md),
+aguardando averiguação do dono antes da checklist de execução.
