@@ -9,7 +9,6 @@ import { Calendar } from "./features/Calendar";
 import { Cockpit } from "./features/Cockpit";
 import { Configuracoes } from "./features/Configuracoes";
 import { Dashboard } from "./features/Dashboard";
-import { Disciplina } from "./features/Disciplina";
 import { Disciplinas } from "./features/Disciplinas";
 import { Professores } from "./features/Professores";
 import { Projetos } from "./features/Projetos";
@@ -28,7 +27,6 @@ export default function App() {
     useAppStore();
   const [tab, setTab] = useState<TabId>("dashboard");
   const [collapsed, setCollapsed] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
   const advanced = useRef(false);
 
   usePersistence();
@@ -70,11 +68,6 @@ export default function App() {
     }
   }, [calendar, course, semestreAtual, selecionadas, notas, setPerfil, clearGrade]);
 
-  function openDisciplina(codigo: string) {
-    setSelected(codigo);
-    setTab("disciplina");
-  }
-
   if (!onboarded) {
     return <Onboarding />;
   }
@@ -111,12 +104,9 @@ export default function App() {
               transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
             >
               {tab === "dashboard" && <Dashboard course={course} onNavigate={setTab} />}
-              {tab === "matriz" && <Matriz course={course} onOpen={openDisciplina} />}
+              {tab === "matriz" && <Matriz course={course} calendar={calendar ?? sampleCalendar} />}
               {tab === "grade" && (
                 <Calendar course={course} calendar={calendar ?? sampleCalendar} />
-              )}
-              {tab === "disciplina" && (
-                <Disciplina course={course} codigo={selected} onBack={() => setTab("matriz")} />
               )}
               {tab === "disciplinas" && <Disciplinas />}
               {tab === "professores" && <Professores />}

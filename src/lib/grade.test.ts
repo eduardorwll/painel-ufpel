@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { cargaHorariaSemanal, resolveGrade, totalCreditos } from "./grade";
+import { cargaHorariaSemanal, registrarDisciplina, resolveGrade, totalCreditos } from "./grade";
 import type { Course, Discipline, TimeBlock, Turma } from "./types";
 
 const b = (dia: TimeBlock["dia"], inicio: string, fim: string): TimeBlock => ({ dia, inicio, fim });
@@ -88,6 +88,13 @@ describe("resolveGrade", () => {
       { disciplinaCodigo: "ZZZ", turmaId: "t1" },
     ]);
     expect(out).toHaveLength(0);
+  });
+
+  test("resolve disciplina registrada de outro curso", () => {
+    registrarDisciplina(disc("X9", 4, [turma("t1", [])]));
+    const out = resolveGrade(course([]), [{ disciplinaCodigo: "X9", turmaId: "t1" }]);
+    expect(out).toHaveLength(1);
+    expect(out[0].disciplina.codigo).toBe("X9");
   });
 
   test("ignora disciplina sem turma", () => {

@@ -46,7 +46,7 @@
 
 ## Fase C — Fluxo do aluno
 
-- [ ] **C1 · `simulador`** — calendário em tempo real + menu maior à esquerda + subaba de optativas de outros cursos.
+- [x] **C1 · `simulador`** — calendário em tempo real + menu maior à esquerda + subaba de optativas de outros cursos.
   - Verify: Playwright (arrasta e vê ao vivo) + `bun test`.
 - [ ] **C2 · `grade`** — visualizador/exportador + histórico em card lateral; ICS + Google juntos.
   - Verify: Playwright (export).

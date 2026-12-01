@@ -8,13 +8,14 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { Download, ExternalLink, GripVertical, Plus, Save, Trash2, TriangleAlert } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Badge, Button, Card, Input, Select } from "../components/ui";
 import { cn } from "../lib/cn";
-import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } from "../lib/grade";
+import { cargaHorariaSemanal, computeConflitos, registrarDisciplina, resolveGrade, totalCreditos } from "../lib/grade";
 import { generateICS } from "../lib/ics";
 import { exportIcs, inTauri, saveGradeOficial } from "../lib/data";
-import { findDiscipline } from "../lib/sample-data";
+import { allDisciplines, findDiscipline } from "../lib/sample-data";
+import { getDisciplinaPorId, listDisciplinas, type DisciplinaResumo } from "../lib/portal";
 import { Historico } from "./Historico";
 import type { AcademicCalendar, Course, Dia, Discipline } from "../lib/types";
 import { useAppStore } from "../store/app-store";
@@ -132,12 +133,22 @@ function Group({
   );
 }
 
-export function Calendar({ course, calendar }: { course: Course; calendar: AcademicCalendar }) {
+export function Calendar({
+  course,
+  calendar,
+  mode = "grade",
+}: {
+  course: Course;
+  calendar: AcademicCalendar;
+  mode?: "grade" | "simulador";
+}) {
   const { selecionadas, addSelecionada, removeSelecionada, setTurma, clearGrade, tetoCreditos, semestreAtual, notas, editandoSemestre, setEditandoSemestre } =
     useAppStore();
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [histOpen, setHistOpen] = useState(false);
+  const [aba, setAba] = useState<"meu" | "outros">("meu");
+  const [outros, setOutros] = useState<DisciplinaResumo[]>([]);
 
   async function salvarOficial() {
     // Ao editar um semestre passado, grava NELE (nunca no atual) — com 2ª confirmação.
@@ -192,6 +203,36 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
     };
   }, [course, q]);
 
+  const codigosCurso = useMemo(
+    () => new Set(allDisciplines(course).map((d) => d.codigo)),
+    [course],
+  );
+  const outrosFiltrados = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return outros
+      .filter(
+        (d) =>
+          !codigosCurso.has(d.codigo) &&
+          (!query || d.nome.toLowerCase().includes(query) || d.codigo.includes(query)),
+      )
+      .slice(0, 100);
+  }, [outros, codigosCurso, q]);
+
+  useEffect(() => {
+    if (mode !== "simulador" || aba !== "outros" || outros.length > 0) return;
+    void listDisciplinas()
+      .then(setOutros)
+      .catch(() => setOutros([]));
+  }, [mode, aba, outros.length]);
+
+  async function addOutro(item: DisciplinaResumo) {
+    const d = await getDisciplinaPorId(item.id);
+    if (d?.turmas[0]) {
+      registrarDisciplina(d);
+      addSelecionada({ disciplinaCodigo: d.codigo, turmaId: d.turmas[0].id });
+    }
+  }
+
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   function onDragEnd(e: DragEndEvent) {
@@ -236,7 +277,7 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
     <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Grade semanal</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{mode === "simulador" ? "Simulador de rematrícula" : "Grade semanal"}</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {grade.length} disciplina(s) · {creditos} créditos · {carga}h/semana
           </p>
@@ -252,9 +293,11 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
           </a>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={exportICS} disabled={grade.length === 0}>
-            <Download size={16} /> Exportar .ics
-          </Button>
+          {mode === "grade" && (
+            <Button variant="outline" onClick={exportICS} disabled={grade.length === 0}>
+              <Download size={16} /> Exportar .ics
+            </Button>
+          )}
           <Button onClick={salvarOficial} disabled={grade.length === 0}>
             <Save size={16} /> Salvar grade oficial
           </Button>
@@ -302,23 +345,82 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
 
       {/* O DndContext precisa envolver a lista E a grade: o DroppableGrid vive na coluna direita. */}
       <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-        <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
+        <div
+          className={cn(
+            "grid gap-4",
+            mode === "simulador" ? "lg:grid-cols-[380px_1fr]" : "lg:grid-cols-[300px_1fr]",
+          )}
+        >
           <div className="space-y-3">
             <Card>
               <h2 className="mb-2 text-sm font-semibold">Adicionar (arraste a pill)</h2>
+              {mode === "simulador" && (
+                <div className="mb-2 flex gap-1 rounded-lg bg-slate-100 p-1 text-xs dark:bg-slate-800">
+                  <button
+                    onClick={() => setAba("meu")}
+                    className={cn(
+                      "flex-1 rounded-md px-2 py-1 transition",
+                      aba === "meu"
+                        ? "bg-white font-semibold shadow-sm dark:bg-slate-900"
+                        : "text-slate-500",
+                    )}
+                  >
+                    Meu curso
+                  </button>
+                  <button
+                    onClick={() => setAba("outros")}
+                    className={cn(
+                      "flex-1 rounded-md px-2 py-1 transition",
+                      aba === "outros"
+                        ? "bg-white font-semibold shadow-sm dark:bg-slate-900"
+                        : "text-slate-500",
+                    )}
+                  >
+                    Outros cursos
+                  </button>
+                </div>
+              )}
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Filtrar disciplinas…"
                 className="mb-2"
               />
-              <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
-                {grupos.semestres.map((g) => (
-                  <Group key={g.titulo} titulo={g.titulo} itens={g.itens} onAdd={add} />
-                ))}
-                <Group titulo="Optativas" itens={grupos.optativas} onAdd={add} />
-                <Group titulo="Complementares" itens={grupos.complementares} onAdd={add} />
-              </div>
+              {mode === "simulador" && aba === "outros" ? (
+                <div data-testid="outros-cursos" className="max-h-80 space-y-1.5 overflow-y-auto pr-1">
+                  {outrosFiltrados.length === 0 && (
+                    <p className="text-xs text-slate-500">Nenhuma disciplina de outros cursos.</p>
+                  )}
+                  {outrosFiltrados.map((d) => (
+                    <div
+                      key={d.codigo}
+                      className="flex items-center gap-2 rounded-lg border border-slate-200 px-2 py-1.5 dark:border-slate-800"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-medium">{d.nome}</p>
+                        <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                          {d.codigo} · {d.creditos}cr
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => void addOutro(d)}
+                        aria-label="Adicionar"
+                        className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-blue-600 active:scale-[0.95] dark:hover:bg-slate-800"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
+                  {grupos.semestres.map((g) => (
+                    <Group key={g.titulo} titulo={g.titulo} itens={g.itens} onAdd={add} />
+                  ))}
+                  <Group titulo="Optativas" itens={grupos.optativas} onAdd={add} />
+                  <Group titulo="Complementares" itens={grupos.complementares} onAdd={add} />
+                </div>
+              )}
             </Card>
 
           <Card>
@@ -437,15 +539,17 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
         </div>
       </DndContext>
 
-      <Card className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">Histórico de grades</h2>
-          <Button variant="outline" onClick={() => setHistOpen((v) => !v)}>
-            {histOpen ? "Fechar" : "Abrir"}
-          </Button>
-        </div>
-        {histOpen && <Historico onOpenGrade={() => {}} />}
-      </Card>
+      {mode === "grade" && (
+        <Card className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold">Histórico de grades</h2>
+            <Button variant="outline" onClick={() => setHistOpen((v) => !v)}>
+              {histOpen ? "Fechar" : "Abrir"}
+            </Button>
+          </div>
+          {histOpen && <Historico onOpenGrade={() => {}} />}
+        </Card>
+      )}
     </div>
   );
 }

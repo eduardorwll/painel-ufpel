@@ -11,10 +11,58 @@ export interface DisciplinaResumo {
   modalidade: string;
 }
 
+/** Disciplinas de outros cursos (fallback web) — usadas na subaba do simulador. */
+const EXTRAS: Discipline[] = [
+  {
+    codigo: "99990001",
+    nome: "TÓPICOS ESPECIAIS EM COMPUTAÇÃO",
+    carater: "OPTATIVA",
+    creditos: 4,
+    horas: 60,
+    semestre: null,
+    prerequisitos: [],
+    turmas: [
+      {
+        id: "99990001-T1",
+        disciplinaCodigo: "99990001",
+        identificador: "T1",
+        periodo: "2026/2",
+        vagas: 30,
+        matriculados: 0,
+        cursos: ["3910"],
+        professores: [],
+        horarios: [{ dia: "SEX", inicio: "10:00", fim: "11:40" }],
+      },
+    ],
+  },
+  {
+    codigo: "99990002",
+    nome: "INTRODUÇÃO À ROBÓTICA",
+    carater: "OPTATIVA",
+    creditos: 4,
+    horas: 60,
+    semestre: null,
+    prerequisitos: [],
+    turmas: [
+      {
+        id: "99990002-T1",
+        disciplinaCodigo: "99990002",
+        identificador: "T1",
+        periodo: "2026/2",
+        vagas: 30,
+        matriculados: 0,
+        cursos: ["3910"],
+        professores: [],
+        horarios: [{ dia: "SEX", inicio: "13:30", fim: "15:10" }],
+      },
+    ],
+  },
+];
+
 /** Índice global de disciplinas (desktop) ou amostra (web). */
 export async function listDisciplinas(): Promise<DisciplinaResumo[]> {
   if (inTauri) return invoke<DisciplinaResumo[]>("list_disciplinas");
-  return allDisciplines(sampleCourse).map((d) => ({
+  return [...allDisciplines(sampleCourse), ...EXTRAS].map((d) => ({
     codigo: d.codigo,
     id: d.codigo,
     nome: d.nome,
@@ -26,7 +74,7 @@ export async function listDisciplinas(): Promise<DisciplinaResumo[]> {
 /** Detalhe sob demanda (por id ou código). */
 export async function getDisciplinaPorId(id: string): Promise<Discipline | null> {
   if (inTauri) return invoke<Discipline>("get_disciplina_por_id", { id });
-  return allDisciplines(sampleCourse).find((d) => d.codigo === id) ?? null;
+  return [...allDisciplines(sampleCourse), ...EXTRAS].find((d) => d.codigo === id) ?? null;
 }
 
 // ---------- Projetos ----------

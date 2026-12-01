@@ -1,10 +1,23 @@
-import type { Course, TurmaSelecionada } from "./types";
+import type { Course, Discipline, TurmaSelecionada } from "./types";
 import { allDisciplines } from "./sample-data";
 import { detectaConflitos, type Conflito, type Selecionada } from "./conflict-engine";
 
-/** Resolve as seleções (disciplina + turma) contra o curso carregado. */
+/**
+ * Disciplinas de OUTROS cursos (optativas externas) registradas em runtime.
+ * A matriz do curso tem precedência; este mapa cobre o que não está nela.
+ */
+const EXTRAS = new Map<string, Discipline>();
+
+export function registrarDisciplina(d: Discipline): void {
+  EXTRAS.set(d.codigo, d);
+}
+
+/** Resolve as seleções (disciplina + turma) contra o curso carregado + extras. */
 export function resolveGrade(course: Course, selecionadas: TurmaSelecionada[]): Selecionada[] {
-  const map = new Map(allDisciplines(course).map((d) => [d.codigo, d]));
+  const map = new Map<string, Discipline>([
+    ...EXTRAS,
+    ...allDisciplines(course).map((d) => [d.codigo, d] as [string, Discipline]),
+  ]);
   const out: Selecionada[] = [];
   for (const s of selecionadas) {
     const disciplina = map.get(s.disciplinaCodigo);

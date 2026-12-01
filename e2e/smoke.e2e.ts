@@ -38,21 +38,11 @@ test("navega pelas abas principais", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Cockpit" })).toBeVisible();
 });
 
-test("adiciona turma pelo simulador e reflete na grade", async ({ page }) => {
+test("adiciona disciplina pelo simulador e reflete na grade", async ({ page }) => {
   await page.getByRole("button", { name: "Simulador de rematrícula" }).click();
   await expect(page.getByRole("heading", { name: "Simulador de rematrícula" })).toBeVisible();
 
-  await page.getByPlaceholder(/Buscar por nome ou código/).fill("ALGORITMOS");
-  const linha = page.locator("main button").filter({ hasText: "ALGORITMOS E PROGRAMAÇÃO" }).first();
-  await expect(linha).toBeVisible();
-  await linha.click();
-
-  const adicionar = page.getByRole("button", { name: /Adicionar turma/ }).first();
-  await expect(adicionar).toBeVisible();
-  await adicionar.click();
-
-  // Efeito real: a disciplina passa a constar como "na grade".
-  await expect(page.getByText("na grade").first()).toBeVisible();
+  await page.getByRole("button", { name: "Adicionar", exact: true }).first().click();
 
   await page.getByRole("button", { name: "Grade", exact: true }).click();
   await expect(page.getByText(/^\s*1 disciplina\(s\)/)).toBeVisible();
