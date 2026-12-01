@@ -7,7 +7,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { Download, GripVertical, Plus, Save, Trash2, TriangleAlert } from "lucide-react";
+import { Download, ExternalLink, GripVertical, Plus, Save, Trash2, TriangleAlert } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { Badge, Button, Card, Input, Select } from "../components/ui";
 import { cn } from "../lib/cn";
@@ -80,6 +80,7 @@ function DroppableGrid({ children }: { children: ReactNode }) {
   return (
     <div
       ref={setNodeRef}
+      data-testid="drop-grid"
       className={cn(
         "rounded-xl transition",
         isOver &&
@@ -228,6 +229,16 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {grade.length} disciplina(s) · {creditos} créditos · {carga}h/semana
           </p>
+          {/* Origem visível (Task 10): abre o calendário oficial da CRA. */}
+          <a
+            href="https://wp.ufpel.edu.br/cra/calendarios-academicos/"
+            target="_blank"
+            rel="noreferrer"
+            title="Abrir o calendário acadêmico oficial da UFPel"
+            className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500 transition hover:text-[#00408f] dark:text-slate-400 dark:hover:text-blue-300"
+          >
+            <ExternalLink size={12} /> Calendário oficial {calendar.ano}
+          </a>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={exportICS} disabled={grade.length === 0}>
@@ -261,17 +272,18 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
         </Card>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
-        <div className="space-y-3">
-          <Card>
-            <h2 className="mb-2 text-sm font-semibold">Adicionar (arraste a pill)</h2>
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Filtrar disciplinas…"
-              className="mb-2"
-            />
-            <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+      {/* O DndContext precisa envolver a lista E a grade: o DroppableGrid vive na coluna direita. */}
+      <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+        <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
+          <div className="space-y-3">
+            <Card>
+              <h2 className="mb-2 text-sm font-semibold">Adicionar (arraste a pill)</h2>
+              <Input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Filtrar disciplinas…"
+                className="mb-2"
+              />
               <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
                 {grupos.semestres.map((g) => (
                   <Group key={g.titulo} titulo={g.titulo} itens={g.itens} onAdd={add} />
@@ -279,8 +291,7 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
                 <Group titulo="Optativas" itens={grupos.optativas} onAdd={add} />
                 <Group titulo="Complementares" itens={grupos.complementares} onAdd={add} />
               </div>
-            </DndContext>
-          </Card>
+            </Card>
 
           <Card>
             <h2 className="mb-2 text-sm font-semibold">Minha grade</h2>
@@ -395,7 +406,8 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
             </DroppableGrid>
           </div>
         </Card>
-      </div>
+        </div>
+      </DndContext>
     </div>
   );
 }

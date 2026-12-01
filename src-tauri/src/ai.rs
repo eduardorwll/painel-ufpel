@@ -152,6 +152,16 @@ pub fn extract_json_block(text: &str) -> Option<String> {
     Some(text[start..=end].to_string())
 }
 
+/// Monta a URL de completion por provider (base sem barra final).
+fn endpoint(provider: &str, base: &str) -> String {
+    let base = base.trim_end_matches('/');
+    if provider == "gemini" {
+        format!("{base}/v1beta/interactions")
+    } else {
+        format!("{base}/api/experimental/generate/text")
+    }
+}
+
 async fn complete(
     provider: &str,
     base: &str,
@@ -159,11 +169,10 @@ async fn complete(
     prompt: &str,
     key: &str,
 ) -> Result<String, String> {
-    let base = base.trim_end_matches('/');
+    let url = endpoint(provider, base);
     let client = Client::new();
 
     if provider == "gemini" {
-        let url = format!("{base}/v1beta/interactions");
         let body = serde_json::json!({ "model": model, "input": prompt });
         let resp = client
             .post(url)
@@ -178,7 +187,6 @@ async fn complete(
         let v: Value = resp.json().await.map_err(|e| e.to_string())?;
         extract_gemini(&v).ok_or_else(|| "Resposta inesperada da Gemini.".to_string())
     } else {
-        let url = format!("{base}/api/experimental/generate/text");
         let body = serde_json::json!({ "prompt": prompt, "model": model });
         let resp = client
             .post(url)
@@ -236,6 +244,31 @@ async fn humanize(resp: reqwest::Response) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn builds_opencode_endpoint() {
+        assert_eq!(
+            endpoint("opencode-go", "https://opencode.ai"),
+            "https://opencode.ai/api/experimental/generate/text"
+        );
+        // barra final não duplica
+        assert_eq!(
+            endpoint("opencode-go", "https://opencode.ai/"),
+            "https://opencode.ai/api/experimental/generate/text"
+        );
+    }
+
+    #[test]
+    fn builds_gemini_endpoint() {
+        assert_eq!(
+            endpoint("gemini", "https://generativelanguage.googleapis.com"),
+            "https://generativelanguage.googleapis.com/v1beta/interactions"
+        );
+        assert_eq!(
+            endpoint("gemini", "https://generativelanguage.googleapis.com/"),
+            "https://generativelanguage.googleapis.com/v1beta/interactions"
+        );
+    }
 
     #[test]
     fn extracts_opencode_data_text() {

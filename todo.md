@@ -30,11 +30,13 @@
 - **Acceptance:** opencode go `POST {base}/api/experimental/generate/text` (Bearer); Gemini `POST {base}/v1beta/interactions` (verificar doc).
 - **Verify:** `cargo test` (montagem do payload/URL).
 - **Deps:** T1 · **Files:** `src-tauri/src/ai.rs`.
+- **Status:** ✅ `endpoint(provider, base)` puro + 2 testes (`builds_opencode_endpoint`, `builds_gemini_endpoint`, incluindo base com barra final).
 
 ### Task 5 — Paleta UFPel (aproximada) + off-white + contraste
 - **Acceptance:** tokens de cor (ground off-white, ink, accent azul UFPel); contraste ≥ 4.5:1; pills/células com contraste.
 - **Verify:** `bun run build` + `break-ui` (tema claro/escuro).
 - **Deps:** T2 · **Files:** `src/index.css`, `src/components/ui.tsx`.
+- **Status:** ✅ `src/lib/contrast.test.ts` lê os tokens reais do CSS e exige ≥ 4.5:1 (claro, escuro e branco sobre `#00408f`).
 
 ### Checkpoint V2.1 — Configurações central funciona; chave mascarada; cores ajustadas.
 
@@ -48,6 +50,7 @@
 - **Acceptance:** nota em `docs/scraping.md` com os seletores/estrutura de: disciplina, professor e **últimos 4 calendários** CRA.
 - **Verify:** revisão manual (link de origem).
 - **Deps:** — · **Files:** `docs/scraping.md`.
+- **Status:** ✅ `docs/scraping.md` com seletores de curso/disciplina/professor/calendário, regex de horários, classificação por descrição e nota de que os anos são **dinâmicos** (não fixos em 4).
 
 ### Task 7 — Parser da disciplina (ementa/objetivos/conteúdo/bibliografia + turmas/professores reais)
 - **Acceptance:** extrai ementa, objetivos, conteúdo programático, bibliografia (básica/complementar) e turmas com **horário + professor (id)**; sem "Prof. Exemplo".
@@ -68,6 +71,7 @@
 - **Acceptance:** botão/link "fonte" em cada dado scrapeado (disciplina/professor/calendário), abrindo a página original.
 - **Verify:** `bun run build`.
 - **Deps:** T7/T8 · **Files:** `src/features/Disciplina.tsx`, `Ecosystem.tsx`, `Calendar.tsx`.
+- **Status:** ✅ disciplina (`/disciplinas/cod/{codigo}`), professor (`/servidores/id/{id}`) e **calendário** (link "Calendário oficial {ano}" → CRA) com `target="_blank"`.
 
 ### Checkpoint V2.2 — dados reais (sem "Prof. Exemplo") + .ics com datas/recessos corretos.
 
@@ -115,7 +119,7 @@
 
 ---
 
-## 🚧 Fase V2.5 · UI polish + export (`ui-polish` + `export-ics`)
+## ✅ Fase V2.5 · UI polish + export (`ui-polish` + `export-ics`) — concluída
 
 > ✅ Task 17/18/19/20/21/22 (drag, pré-req, sidebar, flexbox, `.ics` com destino, break-ui com worst-case + screenshots + fixes).
 
@@ -123,6 +127,7 @@
 - **Acceptance:** pill **não some atrás do calendário** (z-index) e a **drop zone** fica clara; drop adiciona pela turma escolhida.
 - **Verify:** manual + Playwright (drag).
 - **Deps:** — · **Files:** `src/features/Calendar.tsx`.
+- **Status:** ✅ **bug real corrigido**: o `DndContext` envolvia só a lista, então o `DroppableGrid` nunca era registrado e o drop não fazia nada. Agora envolve as duas colunas; E2E `e2e/flows.e2e.ts` arrasta de verdade e verifica "1 disciplina(s)".
 
 ### Task 18 — Pré-requisito visível
 - **Acceptance:** badge/aviso claro de pré-requisito pendente na matriz e na grade.
@@ -162,6 +167,7 @@
 - **Acceptance:** e2e dos fluxos: onboarding → matriz → grade (drag/conflito) → notas → config → export.
 - **Verify:** `bunx playwright test`.
 - **Deps:** V2.1–V2.5 · **Files:** `e2e/*.spec.ts`, `playwright.config.ts`.
+- **Status:** ✅ **6 testes**: 4 smoke (onboarding, 8 abas, adicionar turma, sem "carga máxima") + 2 em `e2e/flows.e2e.ts` (**drag** dnd-kit e **export .ics** com `UNTIL=20261212` + "Início dos exames") + 3 break-ui.
 
 ### Task 24 — E2E no desktop
 - **Acceptance:** e2e no app real (fluxo crítico).
@@ -173,6 +179,7 @@
 - **Acceptance:** `ci.yml` executa unit + E2E web.
 - **Verify:** push → Actions verde.
 - **Deps:** T23 · **Files:** `.github/workflows/ci.yml`.
+- **Status:** ✅ Actions verde nos últimos 3 pushes (inclui `bun test`, Playwright e `cargo test`).
 
 ### Checkpoint V2.6 — suíte completa verde (unit + integração + E2E).
 
