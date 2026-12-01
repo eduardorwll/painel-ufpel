@@ -53,9 +53,11 @@ const heightOf = (a: string, b: string) => Math.max(22, (minutes(b) - minutes(a)
 /** Pill inteira arrastável (não só o grip). */
 function DraggableRow({ id, children }: { id: string; children: ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id });
-  const style = transform
-    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` }
-    : undefined;
+  const style = {
+    transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+    position: "relative" as const,
+    zIndex: isDragging ? 999 : undefined,
+  };
   return (
     <div
       ref={setNodeRef}
@@ -80,7 +82,8 @@ function DroppableGrid({ children }: { children: ReactNode }) {
       ref={setNodeRef}
       className={cn(
         "rounded-xl transition",
-        isOver && "ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-950",
+        isOver &&
+          "ring-4 ring-[#00408f]/60 ring-offset-2 bg-[#00408f]/5 dark:bg-[#00408f]/10 dark:ring-offset-slate-950",
       )}
     >
       {children}

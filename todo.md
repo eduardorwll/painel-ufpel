@@ -106,7 +106,7 @@
 
 ---
 
-## 🚧 Fase V2.4 · Onboarding
+## ✅ Fase V2.4 · Onboarding — concluída
 
 ### Task 16 — Tela de boas-vindas
 - **Acceptance:** no primeiro uso, pede **nome + curso + semestre atual**; persiste em Settings.
@@ -116,6 +116,8 @@
 ---
 
 ## 🚧 Fase V2.5 · UI polish + export (`ui-polish` + `export-ics`)
+
+> ✅ Task 17 (drag z-index/drop zone), 18 (pré-requisito visível), 19 (sidebar centralizada). ⏳ Task 20/21/22.
 
 ### Task 17 — Drag & drop (fix)
 - **Acceptance:** pill **não some atrás do calendário** (z-index) e a **drop zone** fica clara; drop adiciona pela turma escolhida.

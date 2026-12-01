@@ -11,6 +11,7 @@ import { Disciplina } from "./features/Disciplina";
 import { Ecosystem } from "./features/Ecosystem";
 import { Grades } from "./features/Grades";
 import { Historico } from "./features/Historico";
+import { Onboarding } from "./features/Onboarding";
 import { Matriz } from "./features/Matriz";
 import { usePersistence } from "./hooks/usePersistence";
 import { loadCalendar, loadCourse, saveGradeOficial } from "./lib/data";
@@ -19,7 +20,7 @@ import { sampleCalendar } from "./lib/sample-data";
 import { useAppStore } from "./store/app-store";
 
 export default function App() {
-  const { theme, toggleTheme, semestreAtual, selecionadas, notas, setPerfil, clearGrade } =
+  const { theme, toggleTheme, onboarded, semestreAtual, selecionadas, notas, setPerfil, clearGrade } =
     useAppStore();
   const [tab, setTab] = useState<TabId>("dashboard");
   const [collapsed, setCollapsed] = useState(false);
@@ -68,6 +69,10 @@ export default function App() {
   function openDisciplina(codigo: string) {
     setSelected(codigo);
     setTab("disciplina");
+  }
+
+  if (!onboarded) {
+    return <Onboarding />;
   }
 
   if (isLoading || !course) {

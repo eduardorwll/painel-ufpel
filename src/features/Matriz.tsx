@@ -53,7 +53,7 @@ function DisciplineItem({
             <span className="tnum">{disciplina.creditos} cr</span>
             <span className="tnum">{disciplina.horas}h</span>
             {disciplina.prerequisitos.length > 0 && (
-              <span>· pré-req: {disciplina.prerequisitos.join(", ")}</span>
+              <Badge tone="amber">pré-req: {disciplina.prerequisitos.join(", ")}</Badge>
             )}
             {selecionada && <Badge tone="green">na grade</Badge>}
           </div>

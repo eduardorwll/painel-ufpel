@@ -3,10 +3,10 @@ import { persist } from "zustand/middleware";
 import type { TurmaSelecionada } from "../lib/types";
 
 export interface SelfPerception {
-  confianca: number; // 1-5
-  dificuldade: number; // 1-5
-  horas: number; // horas/semana
-  estresse: number; // 1-5
+  confianca: number;
+  dificuldade: number;
+  horas: number;
+  estresse: number;
 }
 
 export interface NotaState {
@@ -20,6 +20,9 @@ type AiProvider = "opencode-go" | "gemini";
 
 interface AppState {
   theme: "light" | "dark";
+  nome: string;
+  curso: string;
+  onboarded: boolean;
   semestreAtual: number;
   metaFormatura: number;
   tetoCreditos: number;
@@ -30,6 +33,7 @@ interface AppState {
   aiBaseUrl: string;
   aiModel: string;
   toggleTheme: () => void;
+  setOnboarding: (nome: string, curso: string, semestre: number) => void;
   setPerfil: (p: Partial<Pick<AppState, "semestreAtual" | "metaFormatura" | "tetoCreditos">>) => void;
   addSelecionada: (s: TurmaSelecionada) => void;
   removeSelecionada: (disciplinaCodigo: string) => void;
@@ -41,11 +45,13 @@ interface AppState {
   reset: () => void;
 }
 
-/** Curso de Ciência da Computação da UFPel tem 8 semestres na matriz. */
 export const CURSO_SEMESTRES = 8;
 
 const initial = {
   theme: "dark" as const,
+  nome: "",
+  curso: "Ciência da Computação",
+  onboarded: false,
   semestreAtual: 1,
   metaFormatura: CURSO_SEMESTRES,
   tetoCreditos: 28,
@@ -62,6 +68,8 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       ...initial,
       toggleTheme: () => set((s) => ({ theme: s.theme === "dark" ? "light" : "dark" })),
+      setOnboarding: (nome, curso, semestre) =>
+        set({ nome, curso, semestreAtual: semestre, onboarded: true }),
       setPerfil: (p) => set(p),
       addSelecionada: (s) =>
         set((st) => ({
@@ -89,13 +97,16 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: "painel-ufpel",
-      version: 3,
-      // Corrige valores antigos (ex.: meta/semestre acima de 8).
+      version: 4,
       migrate: (persisted) => {
         const p = persisted as Record<string, unknown>;
         const clamp = (v: unknown) => Math.max(1, Math.min(Number(v) || 1, CURSO_SEMESTRES));
         if (p.semestreAtual !== undefined) p.semestreAtual = clamp(p.semestreAtual);
         if (p.metaFormatura !== undefined) p.metaFormatura = clamp(p.metaFormatura);
+        // Usuários antigos não devem refazer onboarding.
+        if (p.onboarded === undefined) p.onboarded = true;
+        if (p.nome === undefined) p.nome = "";
+        if (p.curso === undefined) p.curso = "Ciência da Computação";
         return p as unknown as AppState;
       },
     },
