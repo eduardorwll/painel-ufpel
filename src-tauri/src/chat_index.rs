@@ -133,6 +133,18 @@ pub fn search(conn: &Connection, query: &str, limit: usize) -> rusqlite::Result<
     rows.collect()
 }
 
+/// Resposta determinística quando não há IA configurada (fallback local).
+pub fn local_answer(hits: &[ChatHit]) -> String {
+    if hits.is_empty() {
+        return "Nada encontrado na base local. Posso buscar no portal se você permitir.".to_string();
+    }
+    let mut out = String::from("Resultados da base local:\n");
+    for h in hits {
+        out.push_str(&format!("- {} — {}\n", h.title, h.url));
+    }
+    out.trim_end().to_string()
+}
+
 pub fn count(conn: &Connection) -> rusqlite::Result<i64> {
     conn.query_row("SELECT COUNT(*) FROM chat_index", [], |r| r.get(0))
 }
@@ -198,6 +210,21 @@ mod tests {
         reindex(&c).unwrap();
         assert_eq!(search(&c, "computacao", 2).unwrap().len(), 2);
         assert!(search(&c, "   ", 10).unwrap().is_empty());
+    }
+
+    #[test]
+    fn local_answer_mentions_hits_or_empty() {
+        assert!(local_answer(&[]).contains("Nada encontrado"));
+        let hits = vec![ChatHit {
+            url: "/unidades/id/386".into(),
+            kind: "unidades".into(),
+            id: "386".into(),
+            title: "Departamento de Física".into(),
+            snippet: "DF".into(),
+        }];
+        let a = local_answer(&hits);
+        assert!(a.contains("Departamento de Física"));
+        assert!(a.contains("/unidades/id/386"));
     }
 
     #[test]

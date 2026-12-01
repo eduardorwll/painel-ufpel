@@ -62,8 +62,9 @@
 
 - [x] **D1 · base indexada (índice do chat — decisão D4)** — tabela SQLite `chat_index` sobre `scraped`, com normalização sem acento; comandos `chat_reindex`, `chat_search`, `chat_index_status`; 4 testes.
   - `scripts/indexar-base.sh` roda graft/graphify/prowl (melhor esforço). **Bloqueio:** `graphify extract` exige backend LLM/API key (não configurado neste ambiente).
-- [ ] **D2 · `ia-chat`** — botão flutuante, histórico, permissão booleana, desfazer, scrapers sob demanda, verificação de frescor (< 1 dia).
-  - Verify: Playwright (chat + undo) + `cargo test` (guard de permissão).
+- [ ] **D2 · `ia-chat` (MVP ✅ — falta on-demand + frescor)** — botão flutuante, painel, histórico em cache, **permissão booleana**, **desfazer**, busca local (`chat_index`) e `chat_ask` (IA quando há chave; fallback local sem chave).
+  - Verify: Playwright `e2e/chat.e2e.ts` (abrir, buscar, permissão, adicionar, desfazer, histórico) + 5 testes Rust.
+  - Pendente: scrapers sob demanda e verificação de frescor (< 1 dia).
 - [ ] **Checkpoint D** — chat responde da base, pede permissão, aplica e desfaz.
 
 ## Riscos / bloqueios

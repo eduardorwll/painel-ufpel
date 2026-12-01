@@ -50,6 +50,7 @@ pub fn run() {
             commands::chat_reindex,
             commands::chat_search,
             commands::chat_index_status,
+            commands::chat_ask,
             commands::scrape_course,
             commands::get_disciplina,
             commands::data_status,

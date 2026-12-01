@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Sidebar, type TabId } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
 import { DevDataToggle } from "./components/DevDataToggle";
+import { Chat } from "./features/Chat";
 import { Calendar } from "./features/Calendar";
 import { Cockpit } from "./features/Cockpit";
 import { Configuracoes } from "./features/Configuracoes";
@@ -88,6 +89,7 @@ export default function App() {
     <div className="flex h-full flex-col">
       <TopBar />
       <DevDataToggle />
+      <Chat course={course} />
       <div className="flex min-h-0 flex-1">
         <Sidebar
           active={tab}

@@ -582,3 +582,38 @@ pub fn chat_index_status(db: State<'_, Db>) -> Result<i64, String> {
     chat_index::init(&conn).map_err(|e| e.to_string())?;
     chat_index::count(&conn).map_err(|e| e.to_string())
 }
+
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChatAnswer {
+    pub answer: String,
+    pub hits: Vec<chat_index::ChatHit>,
+    pub used_ai: bool,
+}
+
+#[tauri::command]
+pub async fn chat_ask(db: State<'_, Db>, message: String) -> Result<ChatAnswer, String> {
+    let hits = {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        chat_index::init(&conn).map_err(|e| e.to_string())?;
+        chat_index::search(&conn, &message, 5).map_err(|e| e.to_string())?
+    };
+    let contexto = hits
+        .iter()
+        .map(|h| format!("- {} ({}) — {}", h.title, h.url, h.snippet))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let prompt = format!(
+        "Responda de forma direta e curta, baseando-se APENAS no contexto local abaixo. \
+         Se não houver resposta, diga o que falta e sugira buscar no portal.\n\nContexto:\n{contexto}\n\nPergunta: {message}"
+    );
+    match crate::ai::complete_with_defaults(prompt).await {
+        Ok(answer) => Ok(ChatAnswer { answer, hits, used_ai: true }),
+        Err(_) => Ok(ChatAnswer {
+            answer: chat_index::local_answer(&hits),
+            hits,
+            used_ai: false,
+        }),
+    }
+}
