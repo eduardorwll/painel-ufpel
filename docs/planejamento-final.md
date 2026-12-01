@@ -71,14 +71,23 @@ chat_undo(undo_id) -> ok
 ```ts
 CursoResumo { codigo, nome, nivel, grau, turno, unidade? }
 CursoDetalhe { ...CursoResumo, semestres: number, matriz: DisciplinaRef[] }
-DisciplinaResumo { codigo, id, nome, unidade }
-DisciplinaDetalhe { ...atual, id?: number, codigo: string }
+// Chave primária única de disciplina = `codigo` (TEXT, UNIQUE, indexada).
+// `id` fica como alias secundário (nullable) para resolver /disciplinas/id/{id}.
+DisciplinaResumo { codigo, id?, nome, unidade }
+DisciplinaDetalhe { ...atual, id?: number }
 ProjetoResumo { id, titulo, categoria, unidade, areaCnpq?, inicio, fim }
 ProjetoDetalhe { ...ProjetoResumo, coordenador, resumo, objetivoGeral,
                  justificativa?, metodologia?, indicadores?, equipe: Membro[],
-                 financeiro?: Financeiro }
+                 financeiro?: ProjetoFinanceiro }
+ProjetoFinanceiro { fontes: { sigla, valor, administrador }[],
+                    plano?: { descricao, valor }[] }   // ausente quando vazio no site
 ServidorResumo/Detalhe · UnidadeResumo/Detalhe
 ```
+
+> **Financeiro (confirmado em projeto real):** `#financeiro` traz a tabela
+> **Fontes Financiadoras** (`Sigla / Nome`, `Valor`, `Administrador`) e, em alguns
+> projetos, **Plano de Aplicação de Despesas** (`Descrição`, `Valor`). Muitos
+> projetos têm a seção **vazia** → `financeiro` ausente (`RQ-03`).
 
 ### 2.3 Schema de cache (SQLite — `scraper-core`)
 
@@ -177,13 +186,21 @@ Professores abrem e buscam no portal com cache.
 | Chat modifica base sem controle | dados corrompidos | permissão booleana + undo + guard no backend |
 | Índice local (graft/graphify) caro | lentidão | indexar incrementalmente; só páginas sob demanda |
 
-## 5. Open questions (precisam de decisão antes da checklist)
+## 5. Decisões confirmadas (D1–D4)
 
-1. Disciplina: normalizar para `id` com `codigo` como alias, ou manter duas rotas no modelo?
-2. Projetos: confirmar seções (justificativa/metodologia/indicadores/financeiro) num projeto com
-   financeiro preenchido antes de A5.
-3. Servidores (2.771): detalhe on-demand como disciplinas, ou crawlear tudo no GC inicial?
-4. Onde o índice do chat (RQ-05) persiste: SQLite + graft/prowl + graphify — confirmar schema.
+1. **Chave primária única** — Disciplina usa **`codigo`** (TEXT, UNIQUE, indexada) como PK; `id`
+   é alias secundário. Demais entidades mantêm a chave natural (`curso.codigo`, `projeto.id`,
+   `servidor.id`, `unidade.id`).
+2. **Projetos** — seções confirmadas em projeto real; `financeiro` é opcional (ausente quando
+   vazio no site), com `fontes` e `plano` de despesas.
+3. **Servidores sob demanda** — não crawlear os 2.771 detalhes no catálogo; só sob demanda
+   (como disciplinas), com cache/TTL.
+4. **Índice do chat** — SQLite + graft/prowl + **graphify** (obrigatório), schema confirmado
+   (D1 em `src-tauri/src/chat.rs`, dados em `scraped` + índice local).
+
+## 6. Checklist de execução
+
+Ver [`todo-v3.md`](file:///home/eduardorwll/Projects/Sandbox/src/painel-ufpel/todo-v3.md).
 
 ---
 

@@ -1,0 +1,68 @@
+# Checklist de execução — e-UFPEL v3
+
+> **Fonte:** `docs/planejamento-final.md` (capability map + contratos). **Decisões:** D1–D4.
+> **Regra:** cada tarefa termina com `cargo test` + `bun test` + build verdes; TDD (teste antes
+> do fix). Marcar ✅ só com evidência no commit.
+
+## Fase A — Fundação de scraping
+
+- [x] **A1 · `scraper-core` (cache/TTL/GC)** — tabela `scraped`, `get` com TTL de 1 dia,
+      `put` upsert, `gc` por `last_access`; 7 testes em `src-tauri/src/scraper_core.rs`.
+  - Verify: `cargo test scraper_core` → 7 passed.
+  - Pendente na A1: wrapper HTTP + erros humanizados `{code,message}`.
+- [ ] **A2 · `scraper-cursos`** — `list_cursos` (358) + `get_curso` (ficha + matriz + nº semestres).
+  - Acceptance: lista completa em cache; detalhe com `semestres`; `metaFormatura` derivada.
+  - Verify: `cargo test` (fixtures reais).
+- [ ] **A3 · `scraper-disciplinas`** — `list_disciplinas` (7.186) + `get_disciplina` on-demand.
+  - Acceptance: PK única `codigo`; mapa `codigo↔id`; detalhe em `/disciplinas/id/{id}` e `/cod/{codigo}`.
+  - Verify: `cargo test` (fixture com as duas rotas).
+- [ ] **A4 · `scraper-professores`** — `list_servidores` (2.771 índice) + `get_servidor` **sob demanda**.
+  - Acceptance: ficha (SIAPE, lotação, Lattes) + disciplinas/projetos do servidor.
+  - Verify: `cargo test`.
+- [ ] **A5 · `scraper-projetos`** — `list_projetos(filtros)` + `get_projeto` (ficha + equipe + financeiro opcional).
+  - Acceptance: `financeiro.fontes`/`plano` quando houver; ausente quando vazio; equipe com vínculos.
+  - Verify: `cargo test` (fixture com e sem financeiro).
+- [ ] **A6 · `scraper-unidades`** — `list_unidades` (556) + `get_unidade` (hierarquia).
+  - Verify: `cargo test`.
+- [ ] **Checkpoint A** — `scrape_status` reflete os 5 tipos; índice em cache < 2s.
+
+## Fase B — Navegação e páginas de índice
+
+- [ ] **B1 · `navigation`** — rodapé com Configurações só ícone + tema interruptor; categorias; remover abas Histórico/Ecossistema.
+  - Verify: Playwright (navegação) + `bun test`.
+- [ ] **B2 · `onboarding`** — gaveta com todos os cursos (busca/filtros) + meta estática.
+  - Verify: Playwright (seleciona curso e persiste).
+- [ ] **B3 · `disciplinas-page`** — aba "Disciplinas" (índice/filtros, sem adicionar; detalhe on-demand).
+  - Verify: Playwright + `cargo test`.
+- [ ] **B4 · `projetos-page`** — aba "Projetos" (lista/filtros/ordenação + detalhe com links internos).
+  - Verify: Playwright + `cargo test`.
+- [ ] **B5 · `professores-page`** — "Ecossistema → Professores" (busca/filtros + resumo + Lattes + projetos + disciplinas).
+  - Verify: Playwright.
+- [ ] **Checkpoint B** — onboarding lista cursos reais; Disciplinas/Projetos/Professores funcionam com cache.
+
+## Fase C — Fluxo do aluno
+
+- [ ] **C1 · `simulador`** — calendário em tempo real + menu maior à esquerda + subaba de optativas de outros cursos.
+  - Verify: Playwright (arrasta e vê ao vivo) + `bun test`.
+- [ ] **C2 · `grade`** — visualizador/exportador + histórico em card lateral; ICS + Google juntos.
+  - Verify: Playwright (export).
+- [ ] **C3 · `notas`** — sem presets; subtítulo amigável; salvar condicional por semestre.
+  - Verify: `bun test` + Playwright.
+- [ ] **C4 · `dashboard`** — repaginado + botão por módulo scraper com descrição.
+  - Verify: Playwright.
+- [ ] **C5 · `config`** — endpoints corretos; "Limpar cache"; config de GC (default 2 meses).
+  - Verify: `cargo test` (endpoint) + `bun test`.
+- [ ] **Checkpoint C** — onboarding → simulador → grade → notas → export verde.
+
+## Fase D — Chat de IA
+
+- [ ] **D1 · base indexada** — SQLite + graft/prowl + `graphify` (obrigatório).
+- [ ] **D2 · `ia-chat`** — botão flutuante, histórico, permissão booleana, desfazer, scrapers sob demanda, verificação de frescor (< 1 dia).
+  - Verify: Playwright (chat + undo) + `cargo test` (guard de permissão).
+- [ ] **Checkpoint D** — chat responde da base, pede permissão, aplica e desfaz.
+
+## Riscos / bloqueios
+
+- Portal muda → fixtures congelados + fallback IA.
+- 14.043 entidades → detalhe on-demand; só índices no catálogo.
+- Dupla chave de disciplina → PK `codigo` + alias `id` (A3).

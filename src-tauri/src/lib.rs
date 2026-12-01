@@ -5,6 +5,9 @@ mod google;
 mod models;
 mod repository;
 mod scraper;
+// Consumido a partir de A2 (scraper-cursos); os testes já cobrem o contrato.
+#[allow(dead_code)]
+mod scraper_core;
 mod servidor;
 
 use commands::Db;
