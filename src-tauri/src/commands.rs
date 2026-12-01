@@ -687,3 +687,27 @@ pub async fn chat_refresh(db: State<'_, Db>) -> Result<usize, String> {
     chat_index::ensure_fresh(&conn).map_err(|e| e.to_string())?;
     chat_index::count(&conn).map(|n| n as usize).map_err(|e| e.to_string())
 }
+
+
+#[tauri::command]
+pub fn limpar_cache(db: State<'_, Db>, curso_codigo: String) -> Result<usize, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    scraper_core::init(&conn).map_err(|e| e.to_string())?;
+    let n = scraper_core::clear_except(&conn, &curso_codigo).map_err(|e| e.to_string())?;
+    chat_index::ensure_fresh(&conn).map_err(|e| e.to_string())?;
+    Ok(n)
+}
+
+#[tauri::command]
+pub fn get_gc_days(db: State<'_, Db>) -> Result<i64, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    scraper_core::init(&conn).map_err(|e| e.to_string())?;
+    scraper_core::gc_days(&conn).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn set_gc_days(db: State<'_, Db>, days: i64) -> Result<(), String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    scraper_core::init(&conn).map_err(|e| e.to_string())?;
+    scraper_core::set_gc_days(&conn, days).map_err(|e| e.to_string())
+}

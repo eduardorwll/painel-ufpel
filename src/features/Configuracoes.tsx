@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { Button, Card, Field, Input, Select, Slider } from "../components/ui";
 import { chatGraphStatus, chatReindex, chatStatus, type GraphStatus } from "../lib/chat";
-import { inTauri } from "../lib/data";
+import { getGcDays, inTauri, limparCache, setGcDays } from "../lib/data";
 import type { Course } from "../lib/types";
 import { CURSO_SEMESTRES, useAppStore } from "../store/app-store";
 
@@ -73,6 +73,7 @@ export function Configuracoes({ course }: { course: Course }) {
     aiModel,
     setAi,
     reset,
+    cursoCodigo,
   } = useAppStore();
 
   const totalSemestres = Math.max(1, course.semestres.length || CURSO_SEMESTRES);
@@ -84,6 +85,25 @@ export function Configuracoes({ course }: { course: Course }) {
   const [keyInput, setKeyInput] = useState("");
   const [editingKey, setEditingKey] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [gcDays, setGcDaysState] = useState(60);
+
+  useEffect(() => {
+    void getGcDays()
+      .then(setGcDaysState)
+      .catch(() => setGcDaysState(60));
+  }, []);
+
+  async function salvarGc(days: number) {
+    setGcDaysState(days);
+    await setGcDays(days);
+    setMsg(`Retenção do cache: ${days} dias.`);
+  }
+
+  async function limpar() {
+    const n = await limparCache(cursoCodigo || "3900");
+    setMsg(`Cache limpo: ${n} item(ns) removido(s).`);
+  }
+
   const [base, setBase] = useState<{ paginas: number | null; grafo: GraphStatus | null }>({
     paginas: null,
     grafo: null,
@@ -284,6 +304,31 @@ export function Configuracoes({ course }: { course: Course }) {
         </p>
         <Button variant="outline" onClick={() => void reindexarBase()}>
           Reindexar base
+        </Button>
+      </Card>
+
+      <Card className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold">Cache e armazenamento</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Limpa os scrapes de todos os módulos, exceto o curso configurado. O garbage collector
+            roda ao iniciar o app.
+          </p>
+        </div>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Reter dados por
+          </span>
+          <Select value={gcDays} onChange={(e) => void salvarGc(Number(e.target.value))} className="w-56">
+            <option value={30}>30 dias</option>
+            <option value={60}>2 meses</option>
+            <option value={90}>3 meses</option>
+            <option value={180}>6 meses</option>
+            <option value={365}>1 ano</option>
+          </Select>
+        </label>
+        <Button variant="outline" onClick={() => void limpar()}>
+          Limpar cache
         </Button>
       </Card>
 

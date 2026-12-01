@@ -176,3 +176,18 @@ export async function exportIcs(
 }
 
 export { allDisciplines };
+
+export async function limparCache(cursoCodigo: string): Promise<number> {
+  if (!inTauri) return 0;
+  return invoke<number>("limpar_cache", { cursoCodigo });
+}
+
+export async function getGcDays(): Promise<number> {
+  if (!inTauri) return 60;
+  return invoke<number>("get_gc_days");
+}
+
+export async function setGcDays(days: number): Promise<void> {
+  if (!inTauri) return;
+  await invoke("set_gc_days", { days });
+}

@@ -52,9 +52,9 @@
   - Verify: Playwright (export).
 - [x] **C3 · `notas`** — sem presets; subtítulo amigável; salvar condicional por semestre.
   - Verify: `bun test` + Playwright.
-- [ ] **C4 · `dashboard`** — repaginado + botão por módulo scraper com descrição.
+- [x] **C4 · `dashboard`** — repaginado + botão por módulo scraper com descrição.
   - Verify: Playwright.
-- [ ] **C5 · `config`** — endpoints corretos; "Limpar cache"; config de GC (default 2 meses).
+- [x] **C5 · `config`** — endpoints corretos; "Limpar cache"; config de GC (default 2 meses).
   - Verify: `cargo test` (endpoint) + `bun test`.
 - [ ] **Checkpoint C** — onboarding → simulador → grade → notas → export verde.
 

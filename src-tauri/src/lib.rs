@@ -33,7 +33,8 @@ pub fn run() {
             repository::init(&conn).ok();
             // Cache de scraping + garbage collector na inicialização (default 2 meses).
             scraper_core::init(&conn).ok();
-            scraper_core::gc(&conn, scraper_core::now_secs(), scraper_core::GC_DEFAULT).ok();
+            let gc_days = scraper_core::gc_days(&conn).unwrap_or(60);
+            scraper_core::gc(&conn, scraper_core::now_secs(), gc_days * 86_400).ok();
             chat_index::init(&conn).ok();
             app.manage(Db(Mutex::new(conn)));
             app.manage(Graph(Mutex::new(graph_context::load(Some(app.handle())))));
@@ -57,6 +58,9 @@ pub fn run() {
             commands::chat_graph_status,
             commands::chat_graph_query,
             commands::chat_refresh,
+            commands::limpar_cache,
+            commands::get_gc_days,
+            commands::set_gc_days,
             commands::chat_ask,
             commands::scrape_course,
             commands::get_disciplina,

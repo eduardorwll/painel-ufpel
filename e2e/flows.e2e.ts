@@ -160,3 +160,23 @@ test("notas: sem presets, seletor de semestre e salvar explícito", async ({ pag
   await page.getByRole("button", { name: "Salvar notas" }).click();
   await expect(page.getByText("Notas salvas.")).toBeVisible();
 });
+
+test("dashboard lista módulos de scraping e roda um", async ({ page }) => {
+  await entrar(page); // Dashboard
+  await expect(page.getByRole("heading", { name: "Visão geral" })).toBeVisible();
+  const main = page.locator("main");
+  await expect(main.getByText("Módulos de scraping")).toBeVisible();
+  await main.getByRole("button", { name: /^Projetos/ }).click();
+  await expect(main.getByText(/Projetos: 3 item\(ns\) em cache/)).toBeVisible();
+});
+
+test("configurações limpa cache e ajusta retenção do GC", async ({ page }) => {
+  await entrar(page, "Configurações");
+  await expect(page.getByText("Cache e armazenamento")).toBeVisible();
+
+  await page.getByLabel("Reter dados por").selectOption("90");
+  await expect(page.getByText(/Retenção do cache: 90 dias/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Limpar cache" }).click();
+  await expect(page.getByText(/Cache limpo:/)).toBeVisible();
+});

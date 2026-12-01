@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { Course } from "../lib/types";
 import { allDisciplines } from "../lib/sample-data";
-import { inTauri, scrapeCourse } from "../lib/data";
+import { inTauri, listCursos, scrapeCourse } from "../lib/data";
+import { listDisciplinas, listProjetos, listServidores, listUnidades } from "../lib/portal";
 import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } from "../lib/grade";
 import { situacao } from "../lib/grade-rules";
 import { useAppStore } from "../store/app-store";
@@ -21,6 +22,29 @@ export function Dashboard({
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [moduloMsg, setModuloMsg] = useState<string | null>(null);
+  const [moduloBusy, setModuloBusy] = useState<string | null>(null);
+
+  const MODULOS: { nome: string; desc: string; run: () => Promise<unknown[]> }[] = [
+    { nome: "Cursos", desc: "busca todos os cursos e salva em cache", run: listCursos },
+    { nome: "Disciplinas", desc: "índice de disciplinas ofertadas", run: listDisciplinas },
+    { nome: "Professores", desc: "servidores e Lattes sob demanda", run: listServidores },
+    { nome: "Projetos", desc: "projetos, equipe e financeiro", run: listProjetos },
+    { nome: "Unidades", desc: "unidades e hierarquia", run: listUnidades },
+  ];
+
+  async function rodarModulo(m: { nome: string; run: () => Promise<unknown[]> }) {
+    setModuloBusy(m.nome);
+    setModuloMsg(null);
+    try {
+      const r = await m.run();
+      setModuloMsg(`${m.nome}: ${r.length} item(ns) em cache.`);
+    } catch (e) {
+      setModuloMsg(`${m.nome}: falhou (${(e as Error).message})`);
+    } finally {
+      setModuloBusy(null);
+    }
+  }
 
   const obrigatorias = course.semestres
     .flatMap((s) => s.disciplinas)
@@ -108,6 +132,32 @@ export function Dashboard({
       </div>
       </Reveal>
 
+      <Card className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold">Módulos de scraping</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Atualize cada base sob demanda (cache com validade de 1 dia).
+          </p>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {MODULOS.map((m) => (
+            <button
+              key={m.nome}
+              onClick={() => void rodarModulo(m)}
+              disabled={moduloBusy === m.nome}
+              className="rounded-xl border border-slate-200 p-3 text-left transition hover:border-[#00408f] hover:bg-slate-50 active:scale-[0.995] disabled:opacity-60 dark:border-slate-800 dark:hover:bg-slate-800/50"
+            >
+              <p className="text-sm font-medium">
+                {m.nome}
+                {moduloBusy === m.nome ? "…" : ""}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{m.desc}</p>
+            </button>
+          ))}
+        </div>
+        {moduloMsg && <p className="text-xs text-slate-500 dark:text-slate-400">{moduloMsg}</p>}
+      </Card>
+
       <Card className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold">Dados do portal</h2>
@@ -145,7 +195,7 @@ export function Dashboard({
         </div>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => onNavigate("matriz")} variant="outline">
-            Ver matriz
+            Abrir simulador
           </Button>
           <Button onClick={() => onNavigate("grade")}>
             Abrir grade <ArrowRight size={16} />
