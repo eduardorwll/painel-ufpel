@@ -14,9 +14,7 @@ import { Disciplinas } from "./features/Disciplinas";
 import { Professores } from "./features/Professores";
 import { Projetos } from "./features/Projetos";
 import { Unidades } from "./features/Unidades";
-import { Ecosystem } from "./features/Ecosystem";
 import { Grades } from "./features/Grades";
-import { Historico } from "./features/Historico";
 import { Onboarding } from "./features/Onboarding";
 import { Matriz } from "./features/Matriz";
 import { usePersistence } from "./hooks/usePersistence";
@@ -126,9 +124,7 @@ export default function App() {
               {tab === "unidades" && <Unidades />}
               {tab === "config" && <Configuracoes course={course} />}
               {tab === "notas" && <Grades course={course} />}
-              {tab === "historico" && <Historico onOpenGrade={() => setTab("grade")} />}
               {tab === "cockpit" && <Cockpit course={course} />}
-              {tab === "ecossistema" && <Ecosystem />}
             </motion.div>
           </AnimatePresence>
         </main>

@@ -134,3 +134,9 @@ test("configurações reindexa a base local do chat", async ({ page }) => {
   await page.getByRole("button", { name: "Reindexar base" }).click();
   await expect(page.getByText(/Base reindexada/)).toBeVisible();
 });
+
+test("histórico de grades virou card dentro da Grade", async ({ page }) => {
+  await abrirGrade(page);
+  await page.getByRole("button", { name: "Abrir", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Histórico", exact: true })).toBeVisible();
+});

@@ -15,6 +15,7 @@ import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } fr
 import { generateICS } from "../lib/ics";
 import { exportIcs, inTauri, saveGradeOficial } from "../lib/data";
 import { findDiscipline } from "../lib/sample-data";
+import { Historico } from "./Historico";
 import type { AcademicCalendar, Course, Dia, Discipline } from "../lib/types";
 import { useAppStore } from "../store/app-store";
 import { GoogleCard } from "./Google";
@@ -136,6 +137,7 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
     useAppStore();
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [histOpen, setHistOpen] = useState(false);
 
   async function salvarOficial() {
     // Ao editar um semestre passado, grava NELE (nunca no atual) — com 2ª confirmação.
@@ -434,6 +436,16 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
         </Card>
         </div>
       </DndContext>
+
+      <Card className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">Histórico de grades</h2>
+          <Button variant="outline" onClick={() => setHistOpen((v) => !v)}>
+            {histOpen ? "Fechar" : "Abrir"}
+          </Button>
+        </div>
+        {histOpen && <Historico onOpenGrade={() => {}} />}
+      </Card>
     </div>
   );
 }

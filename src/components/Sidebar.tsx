@@ -6,10 +6,8 @@ import {
   FolderKanban,
   Gauge,
   GraduationCap,
-  History,
   LayoutDashboard,
   Moon,
-  Network,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -30,22 +28,38 @@ export type TabId =
   | "unidades"
   | "config"
   | "notas"
-  | "historico"
-  | "cockpit"
-  | "ecossistema";
+  | "cockpit";
 
-const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "matriz", label: "Simulador de rematrícula", icon: Table2 },
-  { id: "grade", label: "Grade", icon: CalendarDays },
-  { id: "disciplinas", label: "Disciplinas", icon: BookOpen },
-  { id: "professores", label: "Professores", icon: Users },
-  { id: "projetos", label: "Projetos", icon: FolderKanban },
-  { id: "unidades", label: "Unidades", icon: Building2 },
-  { id: "notas", label: "Notas", icon: GraduationCap },
-  { id: "historico", label: "Histórico", icon: History },
-  { id: "cockpit", label: "Cockpit", icon: Gauge },
-  { id: "ecossistema", label: "Ecossistema", icon: Network },
+interface TabDef {
+  id: TabId;
+  label: string;
+  icon: typeof LayoutDashboard;
+}
+
+/** Menu agrupado por categoria (RQ-06). */
+const GRUPOS: { titulo: string; itens: TabDef[] }[] = [
+  {
+    titulo: "Estudo",
+    itens: [
+      { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { id: "matriz", label: "Simulador de rematrícula", icon: Table2 },
+      { id: "grade", label: "Grade", icon: CalendarDays },
+      { id: "notas", label: "Notas", icon: GraduationCap },
+    ],
+  },
+  {
+    titulo: "Análise",
+    itens: [{ id: "cockpit", label: "Cockpit", icon: Gauge }],
+  },
+  {
+    titulo: "Portal",
+    itens: [
+      { id: "disciplinas", label: "Disciplinas", icon: BookOpen },
+      { id: "professores", label: "Professores", icon: Users },
+      { id: "projetos", label: "Projetos", icon: FolderKanban },
+      { id: "unidades", label: "Unidades", icon: Building2 },
+    ],
+  },
 ];
 
 interface Props {
@@ -74,40 +88,51 @@ export function Sidebar({ active, onChange, collapsed, onToggle, theme, onToggle
         </button>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 px-2">
-        {TABS.map((t) => {
-          const Icon = t.icon;
-          const on = active === t.id;
-          return (
-            <button
-              key={t.id}
-              onClick={() => onChange(t.id)}
-              className={cn(
-                "flex items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition active:scale-[0.98]",
-                collapsed && "justify-center px-0",
-                on
-                  ? "bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200"
-                  : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
-              )}
-              title={collapsed ? t.label : undefined}
-            >
-              <Icon size={18} className="shrink-0" />
-              <AnimatePresence initial={false}>
-                {!collapsed && (
-                  <motion.span
-                    initial={{ opacity: 0, x: -6 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -6 }}
-                    transition={{ duration: 0.15 }}
-                    className="truncate"
-                  >
-                    {t.label}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
-          );
-        })}
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2">
+        {GRUPOS.map((grupo) => (
+          <div key={grupo.titulo} className="space-y-1">
+            {collapsed ? (
+              <div className="mx-2 my-1 border-t border-slate-200 dark:border-slate-800" />
+            ) : (
+              <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                {grupo.titulo}
+              </p>
+            )}
+            {grupo.itens.map((t) => {
+              const Icon = t.icon;
+              const on = active === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => onChange(t.id)}
+                  className={cn(
+                    "flex items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition active:scale-[0.98]",
+                    collapsed && "justify-center px-0",
+                    on
+                      ? "bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200"
+                      : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+                  )}
+                  title={collapsed ? t.label : undefined}
+                >
+                  <Icon size={18} className="shrink-0" />
+                  <AnimatePresence initial={false}>
+                    {!collapsed && (
+                      <motion.span
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -6 }}
+                        transition={{ duration: 0.15 }}
+                        className="truncate"
+                      >
+                        {t.label}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="space-y-1 border-t border-slate-200 p-2 dark:border-slate-800">
