@@ -1,6 +1,7 @@
 use reqwest::Client;
 use serde::Serialize;
 use serde_json::Value;
+use std::sync::OnceLock;
 
 const SERVICE: &str = "e-ufpel";
 const OPENCODE_DEFAULT_BASE: &str = "https://opencode.ai";
@@ -152,6 +153,18 @@ pub fn extract_json_block(text: &str) -> Option<String> {
     Some(text[start..=end].to_string())
 }
 
+/// Sessão estável por processo — o Go usa para roteamento/prompt cache.
+fn session_id() -> &'static str {
+    static SESSION: OnceLock<String> = OnceLock::new();
+    SESSION.get_or_init(|| {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        format!("e-ufpel-{}-{}", std::process::id(), nanos)
+    })
+}
+
 /// Remove o prefixo de config `opencode-go/` — a API espera o id puro do modelo.
 fn api_model(model: &str) -> &str {
     model.strip_prefix("opencode-go/").unwrap_or(model)
@@ -200,6 +213,11 @@ async fn complete(
         let resp = client
             .post(url)
             .bearer_auth(key)
+            .header("x-opencode-session", session_id())
+            .header(
+                "user-agent",
+                "e-UFPEL/0.2 (+https://github.com/eduardorwll/painel-ufpel)",
+            )
             .json(&body)
             .send()
             .await
