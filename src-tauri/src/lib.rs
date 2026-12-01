@@ -1,4 +1,5 @@
 mod commands;
+mod google;
 mod models;
 mod repository;
 mod scraper;
@@ -25,6 +26,10 @@ pub fn run() {
             commands::scrape_course,
             commands::get_disciplina,
             commands::data_status,
+            google::google_set_credentials,
+            google::google_status,
+            google::google_connect,
+            google::google_add_events,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

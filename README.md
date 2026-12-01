@@ -203,6 +203,9 @@ cargo test             # testes Rust (parsers)
 1. Google Cloud Console → **Google Calendar API** habilitada.
 2. OAuth consent screen (escopo `.../auth/calendar.events`) → **Desktop app**.
 3. Credenciais ficam em `secrets/oauth.local.md` (gitignored) e, em runtime, no **keyring do SO**. O **refresh token** nunca vai para o repositório.
+4. No app desktop, abra **Grade → Google Calendar** e cole o **Client ID/Secret** uma vez (vão para o keyring).
+5. Clique **Conectar Google** → autorize no navegador → o app recebe o callback (loopback + PKCE) e guarda o refresh token.
+6. Clique **Enviar grade para o Google** para criar os eventos recorrentes (com fallback `.ics`).
 
 ### IA (opcional)
 - Providers: **opencode go** (padrão `opencode-go/deepseek-v4-pro`) e **Gemini API**, cada um com **seletor em cascata** de modelos.
@@ -234,7 +237,7 @@ Detalhes completos em [PRIVACY.md](PRIVACY.md).
 - [x] **Fase 10** — Cockpit (métricas + insights determinísticos + UI de IA)
 - [~] **Fase 3** — Calendário acadêmico (amostra; parser CRA a endurecer)
 - [~] **Fase 6** — Disciplinas (detalhe ok; ecossistema = próximo)
-- [~] **Fase 9** — Export: ICS pronto; OAuth Google a integrar
+- [x] **Fase 9** — Export: ICS + OAuth Google (código pronto)
 - [ ] **Fase 11** — Polish + lançamento
 
 Plano completo em [`plan.md`](plan.md) e checklist em [`todo.md`](todo.md).

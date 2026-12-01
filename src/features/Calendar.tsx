@@ -16,6 +16,7 @@ import { generateICS } from "../lib/ics";
 import { findDiscipline, sampleCalendar } from "../lib/sample-data";
 import type { Course, Dia, Discipline } from "../lib/types";
 import { useAppStore } from "../store/app-store";
+import { GoogleCard } from "./Google";
 
 const DAYS: Dia[] = ["SEG", "TER", "QUA", "QUI", "SEX"];
 const DAY_LABEL: Record<Dia, string> = {
@@ -287,6 +288,8 @@ export function Calendar({ course }: { course: Course }) {
               ))}
             </div>
           </Card>
+
+          <GoogleCard course={course} />
         </div>
 
         <Card className="overflow-x-auto">

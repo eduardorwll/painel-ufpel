@@ -30,12 +30,13 @@
 
 ## 🚧 Próximas fases (para sua aprovação)
 
-### Fase 9 — OAuth Google Calendar
-- [ ] OAuth 2.0 desktop (loopback + PKCE via `tauri-plugin-oauth`)
-- [ ] Guardar client/refresh token no **keyring do SO**
-- [ ] Criar eventos **recorrentes** via Calendar API até o fim do semestre
-- [ ] Botão "Adicionar ao Google Calendar" (fallback `.ics` mantido)
-- **Verify:** fluxo de consentimento + evento recorrente criado; token no keyring
+### Fase 9 — OAuth Google Calendar (código pronto; validar no desktop)
+- [x] OAuth 2.0 desktop — **loopback + PKCE** implementados em `google.rs`
+- [x] Credenciais e **refresh token no keyring do SO** (`keyring` crate)
+- [x] Criar eventos **recorrentes** via Calendar API (RRULE)
+- [x] Cartão **Google Calendar** na Grade (config + conectar + enviar) + fallback `.ics`
+- [ ] Validar fluxo interativo (consentimento no navegador + keyring) no desktop
+- **Verify:** `cargo test` (PKCE/URL/parse) ✓ · teste manual do consentimento
 
 ### Fase 3 — Calendário acadêmico (CRA)
 - [ ] Parser do **índice dinâmico** de anos (MVP fixo em 2026)
