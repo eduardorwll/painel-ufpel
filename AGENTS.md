@@ -49,6 +49,7 @@ Use o grafo antes de `grep -rn` ou leitura cega de arquivos. Ambos estão instal
 | Segredos (chave IA + refresh token Google) | **keyring do SO** (padrão de mercado: `keyring` crate → Secret Service/Keychain/Credential Manager); nunca em SQLite/repo/plaintext |
 | Calendário acadêmico | índice dinâmico de anos; MVP fixa 2026 |
 | Turmas de outros cursos | liberar qualquer turma; optativas de outros cursos com visualização dedicada no produto final |
+| Nome do produto | **e-UFPEL** (isótipo próprio simplificado + fonte display Chakra Petch) |
 
 ---
 

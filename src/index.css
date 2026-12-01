@@ -5,7 +5,14 @@
 
 :root {
   --accent: #0b5cab;
-  --accent-soft: #e6f0fb;
+  --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
 }
 
 html,
@@ -27,12 +34,34 @@ body {
   color: #e2e8f0;
 }
 
-/* Números tabulares em métricas */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Selects legíveis (corrige opções brancas/ilegíveis no tema escuro) */
+select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+.dark select option {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+/* Sliders */
+input[type="range"] {
+  accent-color: #2563eb;
+  height: 6px;
+}
+
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* Scrollbar discreta */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

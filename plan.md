@@ -214,6 +214,8 @@ Escolhido por: `AnimatePresence` (animações de saída: retração da sidebar, 
 - **F41** Cockpit de métricas (dados + autopercepção) (P1)
 - **F42** Insights determinísticos (fallback) (P1)
 - **F43** Insights com IA **multi-provider** (**opencode go** + **Gemini**), default **`opencode-go/deepseek-v4-pro`**, **seletor em cascata** por provider (ativável/desativável, chave no keyring) (P2)
+- **F44** Animações de scroll (reveal `whileInView` + transições de página) (P1)
+- **F45** Barra superior com fechar e fullscreen (controles da janela Tauri) (P1)
 
 ---
 

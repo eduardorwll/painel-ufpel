@@ -277,6 +277,16 @@ Formato por tarefa: **Acceptance** / **Verify** / **Deps** / **Files**.
 - **Acceptance:** `break-ui`; inspeção 1440/768/390; Spec Match + Standards.
 - **Verify:** checklist; testes verdes. **Deps:** todas. **Files:** revisão.
 
+### Task 45 — Barra superior (fechar/fullscreen) + isótipo e fonte display
+- **Acceptance:** top bar com isótipo e-UFPEL, botões de fechar e fullscreen (Tauri `getCurrentWindow`), fonte display Chakra Petch.
+- **Verify:** `bun run build`; manual no desktop.
+- **Deps:** T3. **Files:** `src/components/TopBar.tsx`, `src/components/Logo.tsx`, `src/index.css`.
+
+### Task 46 — Animações de scroll + transições de página
+- **Acceptance:** componente `Reveal` (`whileInView`) aplicado e transição entre abas com `AnimatePresence`.
+- **Verify:** `bun run build`; manual.
+- **Deps:** T3. **Files:** `src/components/ui.tsx`, `src/App.tsx`.
+
 ### Task 44 — Empacotamento e release
 - **Acceptance:** `bun run tauri build` gera binário.
 - **Verify:** build + instalação manual. **Deps:** T43. **Files:** `src-tauri/tauri.conf.json`, assets.

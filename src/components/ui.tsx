@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
@@ -16,6 +17,20 @@ export function Card({ className, children }: { className?: string; children: Re
     >
       {children}
     </div>
+  );
+}
+
+/** Reveal suave ao entrar na viewport (animações de scroll). */
+export function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.35, delay, ease: [0.23, 1, 0.32, 1] }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -67,7 +82,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none transition focus:ring-2 focus:ring-blue-500/40 dark:border-slate-700 dark:bg-slate-950",
+        "w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 outline-none transition focus:ring-2 focus:ring-blue-500/40 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100",
         className,
       )}
       {...props}
@@ -79,7 +94,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   return (
     <select
       className={cn(
-        "w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-blue-500/40 dark:border-slate-700 dark:bg-slate-950",
+        "w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-blue-500/40 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100",
         className,
       )}
       {...props}
@@ -104,5 +119,31 @@ export function ProgressBar({ value, max }: { value: number; max: number }) {
     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
       <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${pct}%` }} />
     </div>
+  );
+}
+
+export function Slider({
+  value,
+  min,
+  max,
+  step,
+  onChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <input
+      type="range"
+      min={min}
+      max={max}
+      step={step ?? 1}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      className="w-full cursor-pointer accent-blue-600"
+    />
   );
 }

@@ -1,4 +1,4 @@
-# Painel UFPel
+# e-UFPEL
 
 > **Central de controle do estudante de Ciência da Computação da UFPel** — matriz curricular, simulador de grade semanal com detecção de conflitos, notas, exportação para o Google Calendar e um Cockpit com insights (IA opcional).
 

@@ -7,7 +7,7 @@ import { inTauri, scrapeCourse } from "../lib/data";
 import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } from "../lib/grade";
 import { situacao } from "../lib/grade-rules";
 import { useAppStore } from "../store/app-store";
-import { Badge, Button, Card, ProgressBar } from "../components/ui";
+import { Badge, Button, Card, ProgressBar, Reveal } from "../components/ui";
 import type { TabId } from "../components/Sidebar";
 
 export function Dashboard({
@@ -53,6 +53,7 @@ export function Dashboard({
         </p>
       </header>
 
+      <Reveal>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <div className="flex items-center justify-between">
@@ -105,6 +106,7 @@ export function Dashboard({
           <p className="text-xs text-slate-500 dark:text-slate-400">{conflitos.length} aviso(s)</p>
         </Card>
       </div>
+      </Reveal>
 
       <Card className="flex flex-wrap items-center justify-between gap-3">
         <div>

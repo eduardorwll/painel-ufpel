@@ -7,14 +7,14 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { Download, GripVertical, Trash2, TriangleAlert } from "lucide-react";
+import { Download, GripVertical, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { Badge, Button, Card, Input, Select } from "../components/ui";
 import { cn } from "../lib/cn";
 import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } from "../lib/grade";
 import { generateICS } from "../lib/ics";
-import { allDisciplines, findDiscipline, sampleCalendar } from "../lib/sample-data";
-import type { Course, Dia } from "../lib/types";
+import { findDiscipline, sampleCalendar } from "../lib/sample-data";
+import type { Course, Dia, Discipline } from "../lib/types";
 import { useAppStore } from "../store/app-store";
 
 const DAYS: Dia[] = ["SEG", "TER", "QUA", "QUI", "SEX"];
@@ -48,6 +48,7 @@ const minutes = (t: string) => {
 const topOf = (t: string) => Math.max(0, (minutes(t) - START_HOUR * 60) * PX_PER_MIN);
 const heightOf = (a: string, b: string) => Math.max(22, (minutes(b) - minutes(a)) * PX_PER_MIN);
 
+/** Pill inteira arrastável (não só o grip). */
 function DraggableRow({ id, children }: { id: string; children: ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id });
   const style = transform
@@ -57,19 +58,14 @@ function DraggableRow({ id, children }: { id: string; children: ReactNode }) {
     <div
       ref={setNodeRef}
       style={style}
+      {...listeners}
+      {...attributes}
       className={cn(
-        "flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-1.5 dark:border-slate-800 dark:bg-slate-900",
+        "flex cursor-grab items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-1.5 active:cursor-grabbing dark:border-slate-800 dark:bg-slate-900",
         isDragging && "opacity-60 shadow-lg",
       )}
     >
-      <span
-        {...listeners}
-        {...attributes}
-        className="cursor-grab rounded p-1 text-slate-400 hover:bg-slate-100 active:cursor-grabbing dark:hover:bg-slate-800"
-        title="Arraste para a grade"
-      >
-        <GripVertical size={16} />
-      </span>
+      <GripVertical size={14} className="shrink-0 text-slate-400" />
       {children}
     </div>
   );
@@ -90,6 +86,45 @@ function DroppableGrid({ children }: { children: ReactNode }) {
   );
 }
 
+function Group({
+  titulo,
+  itens,
+  onAdd,
+}: {
+  titulo: string;
+  itens: Discipline[];
+  onAdd: (d: Discipline) => void;
+}) {
+  if (itens.length === 0) return null;
+  return (
+    <div>
+      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+        {titulo}
+      </p>
+      <div className="space-y-1.5">
+        {itens.map((d) => (
+          <DraggableRow key={d.codigo} id={d.codigo}>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-medium">{d.nome}</p>
+              <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                {d.codigo} · {d.creditos}cr
+              </p>
+            </div>
+            <button
+              onClick={() => onAdd(d)}
+              className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-blue-600 active:scale-[0.95] dark:hover:bg-slate-800"
+              aria-label="Adicionar"
+              title="Adicionar à grade"
+            >
+              <Plus size={14} />
+            </button>
+          </DraggableRow>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Calendar({ course }: { course: Course }) {
   const { selecionadas, addSelecionada, removeSelecionada, setTurma, clearGrade, tetoCreditos } =
     useAppStore();
@@ -106,13 +141,18 @@ export function Calendar({ course }: { course: Course }) {
 
   const colorIndex = new Map(grade.map((s, i) => [s.disciplina.codigo, i]));
 
-  const disponiveis = useMemo(() => {
+  const grupos = useMemo(() => {
     const query = q.trim().toLowerCase();
-    return allDisciplines(course).filter(
-      (d) =>
-        d.turmas.length > 0 &&
-        (!query || d.nome.toLowerCase().includes(query) || d.codigo.includes(query)),
-    );
+    const match = (d: Discipline) =>
+      d.turmas.length > 0 &&
+      (!query || d.nome.toLowerCase().includes(query) || d.codigo.includes(query));
+    return {
+      semestres: course.semestres
+        .map((s) => ({ titulo: `${s.numero}º semestre`, itens: s.disciplinas.filter(match) }))
+        .filter((g) => g.itens.length > 0),
+      optativas: course.optativas.filter(match),
+      complementares: course.complementares.filter(match),
+    };
   }, [course, q]);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -121,6 +161,10 @@ export function Calendar({ course }: { course: Course }) {
     if (e.over?.id !== "grid") return;
     const d = findDiscipline(course, String(e.active.id));
     if (d?.turmas[0]) addSelecionada({ disciplinaCodigo: d.codigo, turmaId: d.turmas[0].id });
+  }
+
+  function add(d: Discipline) {
+    if (d.turmas[0]) addSelecionada({ disciplinaCodigo: d.codigo, turmaId: d.turmas[0].id });
   }
 
   function exportICS() {
@@ -138,7 +182,7 @@ export function Calendar({ course }: { course: Course }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "painel-ufpel.ics";
+    a.download = "e-ufpel.ics";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -182,7 +226,7 @@ export function Calendar({ course }: { course: Course }) {
       <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
         <div className="space-y-3">
           <Card>
-            <h2 className="mb-2 text-sm font-semibold">Adicionar (arraste)</h2>
+            <h2 className="mb-2 text-sm font-semibold">Adicionar (arraste a pill)</h2>
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -190,20 +234,12 @@ export function Calendar({ course }: { course: Course }) {
               className="mb-2"
             />
             <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-              <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-                {disponiveis.map((d) => (
-                  <DraggableRow key={d.codigo} id={d.codigo}>
-                    <button
-                      className="min-w-0 flex-1 truncate text-left text-xs"
-                      onClick={() =>
-                        addSelecionada({ disciplinaCodigo: d.codigo, turmaId: d.turmas[0].id })
-                      }
-                      title="Clique para adicionar"
-                    >
-                      {d.nome}
-                    </button>
-                  </DraggableRow>
+              <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
+                {grupos.semestres.map((g) => (
+                  <Group key={g.titulo} titulo={g.titulo} itens={g.itens} onAdd={add} />
                 ))}
+                <Group titulo="Optativas" itens={grupos.optativas} onAdd={add} />
+                <Group titulo="Complementares" itens={grupos.complementares} onAdd={add} />
               </div>
             </DndContext>
           </Card>
@@ -241,9 +277,7 @@ export function Calendar({ course }: { course: Course }) {
                       {s.disciplina.turmas.map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.identificador} ·{" "}
-                          {t.horarios
-                            .map((b) => `${DAY_LABEL[b.dia]} ${b.inicio}`)
-                            .join(" / ")}
+                          {t.horarios.map((b) => `${DAY_LABEL[b.dia]} ${b.inicio}`).join(" / ")}
                           {t.cursos.includes("3900") ? "" : " (outro curso)"}
                         </option>
                       ))}
@@ -294,7 +328,8 @@ export function Calendar({ course }: { course: Course }) {
                       s.turma.horarios
                         .filter((b) => b.dia === day)
                         .map((b, idx) => {
-                          const color = COLORS[(colorIndex.get(s.disciplina.codigo) ?? 0) % COLORS.length];
+                          const color =
+                            COLORS[(colorIndex.get(s.disciplina.codigo) ?? 0) % COLORS.length];
                           return (
                             <div
                               key={`${s.disciplina.codigo}-${idx}`}

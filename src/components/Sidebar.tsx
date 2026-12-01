@@ -13,6 +13,7 @@ import {
   User,
 } from "lucide-react";
 import { cn } from "../lib/cn";
+import { Logo } from "./Logo";
 
 export type TabId =
   | "dashboard"
@@ -50,9 +51,12 @@ export function Sidebar({ active, onChange, collapsed, onToggle, theme, onToggle
       className="flex h-full shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
     >
       <div className="flex items-center justify-between px-3 py-4">
-        {!collapsed && (
-          <span className="truncate text-sm font-semibold tracking-tight">Painel UFPel</span>
-        )}
+        <div className="flex items-center gap-2 overflow-hidden">
+          <Logo size={26} />
+          {!collapsed && (
+            <span className="font-display truncate text-base font-bold tracking-tight">e-UFPEL</span>
+          )}
+        </div>
         <button
           onClick={onToggle}
           className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 active:scale-[0.97] dark:hover:bg-slate-800"
