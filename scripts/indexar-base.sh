@@ -59,7 +59,7 @@ if [ -n "${OPENCODE_API_KEY:-}" ] && [ -z "${OPENAI_API_KEY:-}" ]; then
     fi
     export OPENAI_BASE_URL="http://127.0.0.1:$PROXY_PORT/v1"
   fi
-  export OPENAI_MODEL="${OPENAI_MODEL:-kimi-k3}"
+  export OPENAI_MODEL="${OPENAI_MODEL:-qwen4-max}"
   echo "→ OpenCode Go (${OPENAI_BASE_URL}) como backend do graphify"
 fi
 

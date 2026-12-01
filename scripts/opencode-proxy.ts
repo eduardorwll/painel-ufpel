@@ -26,6 +26,9 @@ Bun.serve({
     headers.set("x-opencode-session", SESSION);
     headers.set("user-agent", "e-UFPEL-graphify/0.2");
     headers.delete("host");
+    // Corpo já é enviado em buffer; evita content-length/encoding divergentes.
+    headers.delete("content-length");
+    headers.delete("content-encoding");
 
     const body =
       req.method === "GET" || req.method === "HEAD" ? undefined : await req.arrayBuffer();
@@ -36,9 +39,15 @@ Bun.serve({
     if (process.env.PROXY_DEBUG === "1" && upstream.status >= 400) {
       await Bun.write("/tmp/e-ufpel-proxy-resp.txt", await upstream.clone().text());
     }
+    // O fetch do Bun descomprime o corpo; não repassar encoding/length antigos.
+    const outHeaders = new Headers(upstream.headers);
+    outHeaders.delete("content-encoding");
+    outHeaders.delete("content-length");
+    outHeaders.delete("transfer-encoding");
+    outHeaders.delete("connection");
     return new Response(upstream.body, {
       status: upstream.status,
-      headers: upstream.headers,
+      headers: outHeaders,
     });
   },
 });
