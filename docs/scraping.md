@@ -63,8 +63,18 @@ Dias mapeados: `SEG TER QUA QUI SEX` (sábado/domingo não aparecem na grade).
 
 `GET https://institucional.ufpel.edu.br/servidores/id/{id}`
 
-Usada para resolver nome/regime do professor a partir do id coletado na
-disciplina (sem "Prof. Exemplo" — os nomes vêm do portal ou da amostra real).
+Usada para resolver nome, Lattes, projetos e disciplinas do professor a partir do
+id coletado na disciplina (sem "Prof. Exemplo").
+
+| O que | Seletor |
+|---|---|
+| Nome | `.ficha-dados .ficha-campo.caps.maior` |
+| Lattes | `.contatos a[href*='lattes.cnpq.br']` |
+| Formação (títulos) | `#lattes h3` |
+| Projetos | `#projetos table.tabela-dados tr` + `th.tabela-quebra` |
+| Link do projeto | `a[href*='/projetos/id/']` |
+| Disciplinas ministradas | `#disciplinas table.tabela-dados tr` |
+| Link da disciplina | `a[href*='/disciplinas/cod/']` |
 
 ## 4. Calendário acadêmico — CRA (WordPress)
 
