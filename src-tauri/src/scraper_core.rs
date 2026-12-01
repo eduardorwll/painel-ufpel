@@ -25,7 +25,8 @@ pub fn init(conn: &Connection) -> rusqlite::Result<()> {
             last_access INTEGER NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_scraped_kind ON scraped(kind);
-        CREATE INDEX IF NOT EXISTS idx_scraped_last_access ON scraped(last_access);",
+        CREATE INDEX IF NOT EXISTS idx_scraped_last_access ON scraped(last_access);
+        CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL);",
     )
 }
 
@@ -49,7 +50,22 @@ pub fn put(
             last_access = excluded.last_access",
         params![url, kind, id, json, now],
     )?;
+    // Versão da base: permite indexação incremental/lazy do chat.
+    conn.execute(
+        "INSERT INTO meta(key, value) VALUES('scraped_version', 1)
+         ON CONFLICT(key) DO UPDATE SET value = value + 1",
+        [],
+    )?;
     Ok(())
+}
+
+/// Versão atual da base raspada (incrementa a cada `put`).
+pub fn version(conn: &Connection) -> rusqlite::Result<i64> {
+    conn.query_row("SELECT value FROM meta WHERE key = 'scraped_version'", [], |r| {
+        r.get(0)
+    })
+    .optional()
+    .map(|v| v.unwrap_or(0))
 }
 
 /// Lê do cache se o dado ainda estiver dentro do TTL; atualiza `last_access`.

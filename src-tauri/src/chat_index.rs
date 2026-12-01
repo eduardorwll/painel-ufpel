@@ -1,4 +1,4 @@
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
 /// Resultado de busca no índice local (base do chat de IA — D4).
@@ -77,6 +77,34 @@ fn title_of(v: &serde_json::Value) -> Option<String> {
     None
 }
 
+fn indexed_version(conn: &Connection) -> rusqlite::Result<i64> {
+    conn.query_row("SELECT value FROM meta WHERE key = 'chat_index_version'", [], |r| r.get(0))
+        .optional()
+        .map(|v| v.unwrap_or(0))
+}
+
+fn set_indexed_version(conn: &Connection, v: i64) -> rusqlite::Result<()> {
+    conn.execute(
+        "INSERT INTO meta(key, value) VALUES('chat_index_version', ?1)
+         ON CONFLICT(key) DO UPDATE SET value = ?1",
+        params![v],
+    )?;
+    Ok(())
+}
+
+/// Garante que o índice reflita a base raspada (chamado antes de buscar/responder).
+/// Retorna `true` se reindexou.
+pub fn ensure_fresh(conn: &Connection) -> rusqlite::Result<bool> {
+    crate::scraper_core::init(conn)?;
+    init(conn)?;
+    let scraped = crate::scraper_core::version(conn)?;
+    if scraped != indexed_version(conn)? {
+        reindex(conn)?;
+        return Ok(true);
+    }
+    Ok(false)
+}
+
 /// Reconstrói o índice a partir de `scraped` (idempotente). Retorna nº de páginas.
 pub fn reindex(conn: &Connection) -> rusqlite::Result<usize> {
     init(conn)?;
@@ -104,6 +132,7 @@ pub fn reindex(conn: &Connection) -> rusqlite::Result<usize> {
         )?;
         n += 1;
     }
+    set_indexed_version(conn, crate::scraper_core::version(conn)?)?;
     Ok(n)
 }
 
@@ -225,6 +254,18 @@ mod tests {
         let a = local_answer(&hits);
         assert!(a.contains("Departamento de Física"));
         assert!(a.contains("/unidades/id/386"));
+    }
+
+    #[test]
+    fn ensure_fresh_reindexes_only_when_base_changes() {
+        let c = db();
+        put(&c, "u1", "cursos", "3900", r#"{"nome":"Ciência da Computação"}"#);
+        assert!(ensure_fresh(&c).unwrap(), "primeira vez deve indexar");
+        assert!(!ensure_fresh(&c).unwrap(), "sem mudança não reindexa");
+
+        put(&c, "u2", "unidades", "386", r#"{"nome":"Departamento de Física"}"#);
+        assert!(ensure_fresh(&c).unwrap(), "novo scrape deve reindexar");
+        assert_eq!(search(&c, "fisica", 10).unwrap().len(), 1);
     }
 
     #[test]

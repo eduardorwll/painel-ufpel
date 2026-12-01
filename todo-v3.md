@@ -64,7 +64,8 @@
   - `scripts/indexar-base.sh`: chave do **keyring do app** (ou `.env`), proxy do Go com `x-opencode-session`, **graft** (578 nós) e **graphify** com `qwen4-max` → **1070 nós / 2295 arestas / 51 comunidades** (~$0,21). `prowl` exige TTY (funciona no desktop).
 - [ ] **D2 · `ia-chat` (MVP ✅ — falta on-demand + frescor)** — botão flutuante, painel, histórico em cache, **permissão booleana**, **desfazer**, busca local (`chat_index`) e `chat_ask` (IA quando há chave; fallback local sem chave).
   - Verify: Playwright `e2e/chat.e2e.ts` (abrir, buscar, permissão, adicionar, desfazer, histórico) + 5 testes Rust.
-  - Pendente: scrapers sob demanda e verificação de frescor (< 1 dia).
+  - **Frescor automático ✅**: cada scrape incrementa `scraped_version`; `chat_ask`/`chat_search` chamam `ensure_fresh` (reindexa só quando a base mudou).
+  - Pendente: scrapers sob demanda a partir do chat.
 - [ ] **Checkpoint D** — chat responde da base, pede permissão, aplica e desfaz.
 
 ## Riscos / bloqueios

@@ -571,7 +571,7 @@ pub fn chat_reindex(db: State<'_, Db>) -> Result<usize, String> {
 #[tauri::command]
 pub fn chat_search(db: State<'_, Db>, query: String) -> Result<Vec<chat_index::ChatHit>, String> {
     let conn = db.0.lock().map_err(|e| e.to_string())?;
-    chat_index::init(&conn).map_err(|e| e.to_string())?;
+    chat_index::ensure_fresh(&conn).map_err(|e| e.to_string())?;
     chat_index::search(&conn, &query, 20).map_err(|e| e.to_string())
 }
 
@@ -596,7 +596,7 @@ pub struct ChatAnswer {
 pub async fn chat_ask(db: State<'_, Db>, message: String) -> Result<ChatAnswer, String> {
     let hits = {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
-        chat_index::init(&conn).map_err(|e| e.to_string())?;
+        chat_index::ensure_fresh(&conn).map_err(|e| e.to_string())?;
         chat_index::search(&conn, &message, 5).map_err(|e| e.to_string())?
     };
     let contexto = hits
