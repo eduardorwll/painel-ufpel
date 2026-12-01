@@ -290,7 +290,8 @@ Ajustes de usabilidade pedidos após o MVP:
 - `HistoricoSemestre { semestre: number, grade: GradeOficial, notas: Nota[], concluido: boolean, periodoLetivo: string }`
 - `Settings { nome?, curso?, semestreAtual, metaFormatura, provider, model, baseUrl }` — chave **sempre no keyring**.
 - Comandos Tauri (novos/aprimorados): `save_grade_oficial`, `get_grade_oficial`, `list_historico`,
-  `save_settings`, `load_settings`, `ai_set_config`, `ai_status`, `scrape_discipline`, `scrape_calendario`.
+  `save_user_state`, `load_user_state`, `ai_set_config`, `ai_status`, `get_disciplina`,
+  `scrape_calendario`, `get_calendar_years`.
 - Erros consistentes: `{ code, message }` humanizados; validação nas bordas (input do usuário e respostas de terceiros).
 
 ### 13.3 Testes (TDD)

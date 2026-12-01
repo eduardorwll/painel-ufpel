@@ -41,6 +41,7 @@ export function Historico({ onOpenGrade }: { onOpenGrade: () => void }) {
         disciplinaCodigo: i.disciplinaCodigo,
         turmaId: i.turmaId,
       })),
+      editandoSemestre: g.semestre,
     });
     onOpenGrade();
   }

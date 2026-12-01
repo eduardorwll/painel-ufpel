@@ -27,6 +27,8 @@ interface AppState {
   metaFormatura: number;
   tetoCreditos: number;
   selecionadas: TurmaSelecionada[];
+  /** Semestre oficial aberto para edição (null = grade do semestre atual). Transiente. */
+  editandoSemestre: number | null;
   notas: NotaState[];
   self: Record<string, SelfPerception>;
   aiProvider: AiProvider;
@@ -38,6 +40,7 @@ interface AppState {
   addSelecionada: (s: TurmaSelecionada) => void;
   removeSelecionada: (disciplinaCodigo: string) => void;
   setTurma: (disciplinaCodigo: string, turmaId: string) => void;
+  setEditandoSemestre: (semestre: number | null) => void;
   clearGrade: () => void;
   upsertNota: (n: NotaState) => void;
   setSelf: (codigo: string, v: SelfPerception) => void;
@@ -56,6 +59,7 @@ const initial = {
   metaFormatura: CURSO_SEMESTRES,
   tetoCreditos: 28,
   selecionadas: [] as TurmaSelecionada[],
+  editandoSemestre: null as number | null,
   notas: [] as NotaState[],
   self: {} as Record<string, SelfPerception>,
   aiProvider: "opencode-go" as AiProvider,
@@ -86,7 +90,8 @@ export const useAppStore = create<AppState>()(
             x.disciplinaCodigo === codigo ? { ...x, turmaId } : x,
           ),
         })),
-      clearGrade: () => set({ selecionadas: [] }),
+      setEditandoSemestre: (semestre) => set({ editandoSemestre: semestre }),
+      clearGrade: () => set({ selecionadas: [], editandoSemestre: null }),
       upsertNota: (n) =>
         set((st) => ({
           notas: [...st.notas.filter((x) => x.disciplinaCodigo !== n.disciplinaCodigo), n],
@@ -98,6 +103,8 @@ export const useAppStore = create<AppState>()(
     {
       name: "painel-ufpel",
       version: 4,
+      // `editandoSemestre` é transiente: não deve sobreviver a um reload.
+      partialize: ({ editandoSemestre: _ignorado, ...rest }) => rest,
       migrate: (persisted) => {
         const p = persisted as Record<string, unknown>;
         const clamp = (v: unknown) => Math.max(1, Math.min(Number(v) || 1, CURSO_SEMESTRES));

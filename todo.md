@@ -95,6 +95,7 @@
 - **Acceptance:** lista grades oficiais + notas por semestre; semestres passados editáveis com **dupla confirmação**; última versão salva é a vigente.
 - **Verify:** `bun run build`.
 - **Deps:** T12 · **Files:** `src/features/Historico.tsx` (novo), `src/App.tsx`, `src/components/Sidebar.tsx`.
+- **Status:** ✅ **bug corrigido**: abrir um semestre passado carregava a grade mas "Salvar grade oficial" gravava no semestre **atual**. Agora `editandoSemestre` (transiente, fora do persist) define o alvo, com **2ª confirmação** antes de sobrescrever e banner "Sair da edição". Testes em `src/store/app-store.test.ts`.
 
 ### Task 14 — Notas: matriculadas + presets + Calcular + relatório
 - **Acceptance:** só disciplinas da grade oficial; input numérico **sem setinhas**; presets; botão "Calcular" com mini-relatório ("focar em X").

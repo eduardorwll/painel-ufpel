@@ -132,12 +132,20 @@ function Group({
 }
 
 export function Calendar({ course, calendar }: { course: Course; calendar: AcademicCalendar }) {
-  const { selecionadas, addSelecionada, removeSelecionada, setTurma, clearGrade, tetoCreditos, semestreAtual, notas } =
+  const { selecionadas, addSelecionada, removeSelecionada, setTurma, clearGrade, tetoCreditos, semestreAtual, notas, editandoSemestre, setEditandoSemestre } =
     useAppStore();
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
   async function salvarOficial() {
+    // Ao editar um semestre passado, grava NELE (nunca no atual) — com 2ª confirmação.
+    const alvo = editandoSemestre ?? semestreAtual;
+    if (
+      editandoSemestre !== null &&
+      !window.confirm(`Sobrescrever a grade oficial do ${editandoSemestre}º semestre?`)
+    ) {
+      return;
+    }
     const itens = selecionadas.map((s) => ({
       disciplinaCodigo: s.disciplinaCodigo,
       turmaId: s.turmaId,
@@ -148,12 +156,13 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
       nota: n.nota,
       exame: n.exame,
     }));
-    const r = await saveGradeOficial(semestreAtual, itens, notasReg);
+    const r = await saveGradeOficial(alvo, itens, notasReg);
     setMsg(
       r
-        ? `Grade oficial do ${semestreAtual}º semestre salva.`
+        ? `Grade oficial do ${alvo}º semestre salva.`
         : "Salvar grade oficial está disponível no desktop.",
     );
+    if (r) setEditandoSemestre(null);
   }
 
   const grade = resolveGrade(course, selecionadas);
@@ -254,6 +263,23 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
       </header>
 
       {msg && <p className="text-xs text-slate-500 dark:text-slate-400">{msg}</p>}
+
+      {editandoSemestre !== null && (
+        <Card className="flex flex-wrap items-center justify-between gap-2 border-blue-300 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/30">
+          <p className="text-sm text-blue-900 dark:text-blue-200">
+            Editando a grade oficial do <strong>{editandoSemestre}º semestre</strong>.
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setEditandoSemestre(null);
+              clearGrade();
+            }}
+          >
+            Sair da edição
+          </Button>
+        </Card>
+      )}
 
       {conflitos.length > 0 && (
         <Card className="border-amber-300 bg-amber-50 dark:border-amber-700/50 dark:bg-amber-950/30">
