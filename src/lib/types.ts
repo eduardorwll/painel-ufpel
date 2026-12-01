@@ -70,6 +70,8 @@ export interface AcademicCalendar {
   inicio: string; // YYYY-MM-DD
   fim: string; // YYYY-MM-DD
   recessos: string[];
+  exames: string[];
+  facultativos: string[];
 }
 
 export interface ProjetoResumo {

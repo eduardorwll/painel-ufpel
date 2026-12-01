@@ -202,7 +202,10 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
       end: calendar.fim,
       recessos: calendar.recessos,
     }));
-    const ics = generateICS(events);
+    const ics = generateICS(events, {
+      facultativos: calendar.facultativos,
+      exames: calendar.exames,
+    });
     if (inTauri) {
       const saved = await exportIcs(ics, "e-ufpel.ics");
       setMsg(saved ? `Arquivo salvo em ${saved}` : "Exportação cancelada.");

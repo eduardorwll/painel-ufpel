@@ -88,6 +88,8 @@ pub fn parse_calendar(html: &str, ano: i32) -> AcademicCalendar {
     let tipo_sel = Selector::parse(".cobalto-calendario-tipo").unwrap();
 
     let mut recessos: Vec<String> = Vec::new();
+    let mut exames: Vec<String> = Vec::new();
+    let mut facultativos: Vec<String> = Vec::new();
     let mut inicio: Option<String> = None;
     let mut fim: Option<String> = None;
 
@@ -124,15 +126,21 @@ pub fn parse_calendar(html: &str, ano: i32) -> AcademicCalendar {
             .to_lowercase();
 
         let date = format!("{ano:04}-{month:02}-{day:02}");
+        let d = desc.to_lowercase();
 
-        if tipo.contains("feriado")
+        // Classificação por descrição (o title do tipo é genérico p/ feriados+recessos+facultativos).
+        if d.contains("facultativo") {
+            facultativos.push(date.clone());
+        } else if d.contains("feriado")
+            || d.contains("recesso")
+            || tipo.contains("feriado")
             || tipo.contains("recesso")
-            || tipo.contains("facultativo")
         {
             recessos.push(date.clone());
         }
-
-        let d = desc.to_lowercase();
+        if (d.contains("início") || d.contains("inicio")) && d.contains("exame") {
+            exames.push(date.clone());
+        }
         if d.contains("2026/2") || d.contains("2026-2") {
             let is_start = (d.contains("início") || d.contains("inicio"))
                 && (d.contains("semestre") || d.contains("letivo"));
@@ -150,12 +158,18 @@ pub fn parse_calendar(html: &str, ano: i32) -> AcademicCalendar {
 
     recessos.sort();
     recessos.dedup();
+    exames.sort();
+    exames.dedup();
+    facultativos.sort();
+    facultativos.dedup();
 
     AcademicCalendar {
         ano,
         inicio: inicio.unwrap_or_default(),
         fim: fim.unwrap_or_default(),
         recessos,
+        exames,
+        facultativos,
     }
 }
 
@@ -169,17 +183,27 @@ mod tests {
       <div class="cobalto-calendario-linha">
         <span class="cobalto-calendario-tipo" title="2026 - Calendário de Feriados e Pontos facultativos e Recessos"></span>
         <span class="cobalto-calendario-dia"><strong>07 Sexta</strong></span>
-        <span class="cobalto-calendario-descricao">Recesso.</span>
+        <span class="cobalto-calendario-descricao">Feriado: Independência.</span>
+      </div>
+      <div class="cobalto-calendario-linha">
+        <span class="cobalto-calendario-tipo" title="2026 - Calendário de Feriados e Pontos facultativos e Recessos"></span>
+        <span class="cobalto-calendario-dia"><strong>10 Segunda</strong></span>
+        <span class="cobalto-calendario-descricao">Quarta-Feira de Cinzas (ponto facultativo até as 14 horas).</span>
       </div>
       <div class="cobalto-calendario-linha">
         <span class="cobalto-calendario-tipo" title="2026 - Calendário Acadêmico - Cursos Semestrais"></span>
         <span class="cobalto-calendario-dia"><strong>03 Segunda</strong></span>
         <span class="cobalto-calendario-descricao">INÍCIO: semestre letivo 2026/2.</span>
       </div>
+      <div class="cobalto-calendario-linha">
+        <span class="cobalto-calendario-tipo" title="2026 - Calendário Acadêmico - Cursos Semestrais"></span>
+        <span class="cobalto-calendario-dia"><strong>14 Segunda</strong></span>
+        <span class="cobalto-calendario-descricao">INÍCIO: Período de exames 2026/2.</span>
+      </div>
       <div class="cobalto-calendario-mes"><strong>Dezembro / 2026</strong></div>
       <div class="cobalto-calendario-linha">
         <span class="cobalto-calendario-tipo" title="2026 - Calendário Acadêmico - Cursos Semestrais"></span>
-        <span class="cobalto-calendario-dia"><strong>19 Sábado</strong></span>
+        <span class="cobalto-calendario-dia"><strong>12 Sábado</strong></span>
         <span class="cobalto-calendario-descricao">Último dia letivo de 2026/2.</span>
       </div>
     </div>"#;
@@ -189,8 +213,13 @@ mod tests {
         let cal = parse_calendar(FIXTURE, 2026);
         assert_eq!(cal.ano, 2026);
         assert_eq!(cal.inicio, "2026-08-03");
-        assert_eq!(cal.fim, "2026-12-19");
+        assert_eq!(cal.fim, "2026-12-12");
         assert!(cal.recessos.contains(&"2026-08-07".to_string()));
+        assert!(cal.facultativos.contains(&"2026-08-10".to_string()));
+        assert!(cal.exames.contains(&"2026-08-14".to_string()));
+        // Facultativo não deve entrar em recessos; exame não deve entrar em recessos.
+        assert!(!cal.recessos.contains(&"2026-08-10".to_string()));
+        assert!(!cal.recessos.contains(&"2026-08-14".to_string()));
     }
 
     #[test]

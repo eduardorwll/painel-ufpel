@@ -77,6 +77,10 @@ pub struct AcademicCalendar {
     pub inicio: String,
     pub fim: String,
     pub recessos: Vec<String>,
+    #[serde(default)]
+    pub exames: Vec<String>,
+    #[serde(default)]
+    pub facultativos: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

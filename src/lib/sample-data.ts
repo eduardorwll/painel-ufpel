@@ -208,6 +208,8 @@ export const sampleCalendar: AcademicCalendar = {
   inicio: "2026-08-03",
   fim: "2026-12-12",
   recessos: ["2026-09-07", "2026-10-12", "2026-11-02", "2026-11-20"],
+  exames: ["2026-12-14"],
+  facultativos: ["2026-10-28"],
 };
 
 export function allDisciplines(course: Course): Discipline[] {

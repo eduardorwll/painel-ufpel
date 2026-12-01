@@ -43,11 +43,19 @@ export interface IcsEvent {
   recessos?: string[]; // YYYY-MM-DD
 }
 
+export interface IcsExtras {
+  /** Dias sem aula além dos recessos (ex.: pontos facultativos). */
+  facultativos?: string[];
+  /** Datas de início de período de exames (viram eventos de dia inteiro). */
+  exames?: string[];
+}
+
 /**
  * Gera um calendário iCalendar (RFC 5545) com eventos **recorrentes** (RRULE semanal
- * até o fim do semestre), respeitando os recessos via EXDATE.
+ * até o fim do semestre), respeitando recessos e dias facultativos via EXDATE, e
+ * adicionando um evento de dia inteiro para o **início dos exames**.
  */
-export function generateICS(events: IcsEvent[]): string {
+export function generateICS(events: IcsEvent[], extras: IcsExtras = {}): string {
   const lines: string[] = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -56,6 +64,7 @@ export function generateICS(events: IcsEvent[]): string {
     "METHOD:PUBLISH",
   ];
   const stamp = `${fmtDate(new Date())}T000000Z`;
+  const bloqueios = [...(extras.facultativos ?? [])];
 
   for (const ev of events) {
     for (const block of ev.blocks) {
@@ -69,11 +78,26 @@ export function generateICS(events: IcsEvent[]): string {
       lines.push(`SUMMARY:${ev.summary}`);
       if (ev.description) lines.push(`DESCRIPTION:${ev.description.replace(/\n/g, "\\n")}`);
       if (ev.location) lines.push(`LOCATION:${ev.location}`);
-      for (const ex of recessDates(ev.start, ev.end, WEEKDAY[block.dia], ev.recessos ?? [])) {
+      const todos = [...(ev.recessos ?? []), ...bloqueios];
+      for (const ex of recessDates(ev.start, ev.end, WEEKDAY[block.dia], todos)) {
         lines.push(`EXDATE:${fmtDateTime(ex, block.inicio)}`);
       }
       lines.push("END:VEVENT");
     }
+  }
+
+  // Início dos exames: evento de dia inteiro.
+  for (const ex of extras.exames ?? []) {
+    const d = parseISO(ex);
+    const next = new Date(d);
+    next.setDate(next.getDate() + 1);
+    lines.push("BEGIN:VEVENT");
+    lines.push(`UID:exame-${ex.replace(/-/g, "")}@painel-ufpel`);
+    lines.push(`DTSTAMP:${stamp}`);
+    lines.push(`DTSTART;VALUE=DATE:${fmtDate(d)}`);
+    lines.push(`DTEND;VALUE=DATE:${fmtDate(next)}`);
+    lines.push("SUMMARY:Início dos exames");
+    lines.push("END:VEVENT");
   }
 
   lines.push("END:VCALENDAR");
