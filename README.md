@@ -12,6 +12,17 @@
 
 ---
 
+## ⬇️ Download
+
+| Plataforma | Instalador |
+|---|---|
+| 🐧 **Linux** (.deb / .AppImage) | [**Baixar**](https://github.com/eduardorwll/painel-ufpel/releases/latest) |
+| 🪟 **Windows** (.msi / .exe) | [**Baixar**](https://github.com/eduardorwll/painel-ufpel/releases/latest) |
+
+> Os instaladores são gerados pelo **GitHub Actions** (Linux + Windows) a cada tag `v*`. Veja [todas as versões](https://github.com/eduardorwll/painel-ufpel/releases).
+
+---
+
 ## ✨ Visão geral
 
 O **Painel UFPel** é um aplicativo **desktop** (Tauri + Vite) que funciona como uma central de controle para o estudante de Ciência da Computação da UFPel. Ele importa, sob demanda, os dados **públicos** do Portal Institucional da UFPel e do calendário acadêmico da CRA, e oferece uma experiência moderna para planejar o semestre.
