@@ -40,9 +40,9 @@
 
 ---
 
-## 🚧 Fase V2.2 · Scrapers (`scraper-discipline` + `scraper-calendar`)
+## ✅ Fase V2.2 · Scrapers (`scraper-discipline` + `scraper-calendar`) — concluída
 
-> ✅ Task 7 (turmas/professores reais), 8 (calendário: exames/facultativos no `.ics`) e 10 (origem visível). ⏳ Task 9 (fallback IA).
+> Task 7 (turmas/professores reais), 8 (exames/facultativos no `.ics`), 9 (fallback IA) e 10 (origem visível).
 
 ### Task 6 — Documentar layouts do portal
 - **Acceptance:** nota em `docs/scraping.md` com os seletores/estrutura de: disciplina, professor e **últimos 4 calendários** CRA.

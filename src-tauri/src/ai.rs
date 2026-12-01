@@ -18,6 +18,14 @@ fn load(key: &str) -> Option<String> {
     entry(key).ok()?.get_password().ok()
 }
 
+fn default_base(provider: &str) -> &'static str {
+    if provider == "gemini" {
+        GEMINI_DEFAULT_BASE
+    } else {
+        OPENCODE_DEFAULT_BASE
+    }
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AiStatus {
@@ -39,6 +47,7 @@ pub fn ai_set_key(provider: String, key: String) -> Result<(), String> {
 
 #[tauri::command]
 pub fn ai_set_config(provider: String, base_url: String, model: String) -> Result<(), String> {
+    save("ai-provider", &provider)?;
     save(&format!("ai-base-{provider}"), &base_url)?;
     save(&format!("ai-model-{provider}"), &model)?;
     Ok(())
@@ -46,14 +55,10 @@ pub fn ai_set_config(provider: String, base_url: String, model: String) -> Resul
 
 #[tauri::command]
 pub fn ai_get_config(provider: String) -> AiConfig {
-    let default_base = if provider == "gemini" {
-        GEMINI_DEFAULT_BASE
-    } else {
-        OPENCODE_DEFAULT_BASE
-    };
     AiConfig {
         provider: provider.clone(),
-        base_url: load(&format!("ai-base-{provider}")).unwrap_or_else(|| default_base.to_string()),
+        base_url: load(&format!("ai-base-{provider}"))
+            .unwrap_or_else(|| default_base(&provider).to_string()),
         model: load(&format!("ai-model-{provider}")).unwrap_or_default(),
     }
 }
@@ -73,7 +78,6 @@ fn walk<'a>(v: &'a Value, path: &[&str]) -> Option<&'a Value> {
     Some(cur)
 }
 
-/// Extrai texto de respostas OpenAI-compatible / opencode (`data.text`) e variações.
 fn extract_stdio(v: &Value) -> Option<String> {
     for path in [
         &["data", "text"][..],
@@ -95,7 +99,6 @@ fn extract_stdio(v: &Value) -> Option<String> {
         .map(|s| s.to_string())
 }
 
-/// Extrai texto da Interactions API (`steps[] -> model_output`) e do legado generateContent.
 fn extract_gemini(v: &Value) -> Option<String> {
     for path in [&["output_text"][..], &["text"][..], &["data", "text"][..]] {
         if let Some(s) = walk(v, path).and_then(|x| x.as_str()) {
@@ -129,7 +132,6 @@ fn extract_gemini(v: &Value) -> Option<String> {
             }
         }
     }
-    // Legado generateContent
     v.get("candidates")
         .and_then(|c| c.get(0))
         .and_then(|c| c.get("content"))
@@ -140,25 +142,32 @@ fn extract_gemini(v: &Value) -> Option<String> {
         .map(|s| s.to_string())
 }
 
-#[tauri::command]
-pub async fn ai_insights(
-    provider: String,
-    base_url: String,
-    model: String,
-    prompt: String,
+/// Recorta o primeiro objeto JSON de uma resposta de IA (tolera cercas ```json).
+pub fn extract_json_block(text: &str) -> Option<String> {
+    let start = text.find('{')?;
+    let end = text.rfind('}')?;
+    if end <= start {
+        return None;
+    }
+    Some(text[start..=end].to_string())
+}
+
+async fn complete(
+    provider: &str,
+    base: &str,
+    model: &str,
+    prompt: &str,
+    key: &str,
 ) -> Result<String, String> {
-    let key = load(&format!("ai-key-{provider}"))
-        .ok_or_else(|| "Configure a chave de IA em Configurações.".to_string())?;
-    let base = base_url.trim_end_matches('/');
+    let base = base.trim_end_matches('/');
     let client = Client::new();
 
     if provider == "gemini" {
-        // Interactions API (GA 2026): POST /v1beta/interactions  { model, input }
         let url = format!("{base}/v1beta/interactions");
         let body = serde_json::json!({ "model": model, "input": prompt });
         let resp = client
             .post(url)
-            .header("x-goog-api-key", &key)
+            .header("x-goog-api-key", key)
             .json(&body)
             .send()
             .await
@@ -169,12 +178,11 @@ pub async fn ai_insights(
         let v: Value = resp.json().await.map_err(|e| e.to_string())?;
         extract_gemini(&v).ok_or_else(|| "Resposta inesperada da Gemini.".to_string())
     } else {
-        // opencode: POST /api/experimental/generate/text  { prompt, model }
         let url = format!("{base}/api/experimental/generate/text");
         let body = serde_json::json!({ "prompt": prompt, "model": model });
         let resp = client
             .post(url)
-            .bearer_auth(&key)
+            .bearer_auth(key)
             .json(&body)
             .send()
             .await
@@ -187,7 +195,30 @@ pub async fn ai_insights(
     }
 }
 
-/// Converte um erro HTTP em mensagem legível (sem silêncio).
+/// Usa a configuração salva (provider/base/model/chave) para uma completion.
+/// Retorna Err quando não há chave configurada — o chamador deve ignorar o fallback.
+pub async fn complete_with_defaults(prompt: String) -> Result<String, String> {
+    let provider = load("ai-provider").unwrap_or_else(|| "opencode-go".to_string());
+    let base = load(&format!("ai-base-{provider}"))
+        .unwrap_or_else(|| default_base(&provider).to_string());
+    let model = load(&format!("ai-model-{provider}"))
+        .unwrap_or_else(|| "opencode-go/deepseek-v4-pro".to_string());
+    let key = load(&format!("ai-key-{provider}")).ok_or("sem chave de IA configurada")?;
+    complete(&provider, &base, &model, &prompt, &key).await
+}
+
+#[tauri::command]
+pub async fn ai_insights(
+    provider: String,
+    base_url: String,
+    model: String,
+    prompt: String,
+) -> Result<String, String> {
+    let key = load(&format!("ai-key-{provider}"))
+        .ok_or_else(|| "Configure a chave de IA em Configurações.".to_string())?;
+    complete(&provider, &base_url, &model, &prompt, &key).await
+}
+
 async fn humanize(resp: reqwest::Response) -> String {
     let status = resp.status();
     let body = resp.text().await.unwrap_or_default();
@@ -242,5 +273,15 @@ mod tests {
         let v = serde_json::json!({ "error": "x" });
         assert_eq!(extract_stdio(&v), None);
         assert_eq!(extract_gemini(&v), None);
+    }
+
+    #[test]
+    fn extracts_json_block_with_fences() {
+        let text = "Claro:\n```json\n{\"ementa\":\"x\",\"objetivos\":\"y\"}\n```\nFim.";
+        assert_eq!(
+            extract_json_block(text).as_deref(),
+            Some("{\"ementa\":\"x\",\"objetivos\":\"y\"}")
+        );
+        assert_eq!(extract_json_block("sem json"), None);
     }
 }

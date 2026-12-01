@@ -387,6 +387,14 @@ pub fn parse_discipline(html: &str, codigo: &str) -> Option<Discipline> {
     })
 }
 
+/// Texto visível da página (para fallback por IA), normalizado e limitado a ~6000 chars.
+pub fn extract_text(html: &str) -> String {
+    let doc = Html::parse_document(html);
+    let text = doc.root_element().text().collect::<Vec<_>>().join(" ");
+    let normalized = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    normalized.chars().take(6000).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

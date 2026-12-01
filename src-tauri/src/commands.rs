@@ -44,8 +44,43 @@ pub async fn get_disciplina(db: State<'_, Db>, codigo: String) -> Result<Discipl
     let html = scraper::fetch_discipline_html(&codigo)
         .await
         .map_err(|e| e.to_string())?;
-    let d = scraper::parse_discipline(&html, &codigo)
+    let mut d = scraper::parse_discipline(&html, &codigo)
         .ok_or_else(|| "falha ao interpretar a disciplina".to_string())?;
+
+    // Fallback por IA quando o parsing determinístico não trouxe o conteúdo.
+    if d.ementa.is_none() || d.bibliografia_basica.is_none() {
+        let text = scraper::extract_text(&html);
+        let prompt = format!(
+            "Extraia da página de disciplina da UFPel abaixo e responda SOMENTE um JSON com as chaves \
+             \"ementa\", \"objetivos\", \"conteudo\" (strings) e \"bibliografia_basica\" (array de strings). \
+             Página:\n{text}"
+        );
+        if let Ok(resp) = crate::ai::complete_with_defaults(prompt).await {
+            if let Some(json) = crate::ai::extract_json_block(&resp) {
+                if let Ok(v) = serde_json::from_str::<serde_json::Value>(&json) {
+                    if d.ementa.is_none() {
+                        d.ementa = v.get("ementa").and_then(|x| x.as_str()).map(|s| s.to_string());
+                    }
+                    if d.objetivos.is_none() {
+                        d.objetivos = v.get("objetivos").and_then(|x| x.as_str()).map(|s| s.to_string());
+                    }
+                    if d.conteudo.is_none() {
+                        d.conteudo = v.get("conteudo").and_then(|x| x.as_str()).map(|s| s.to_string());
+                    }
+                    if d.bibliografia_basica.is_none() {
+                        d.bibliografia_basica = v
+                            .get("bibliografia_basica")
+                            .and_then(|x| x.as_array())
+                            .map(|arr| {
+                                arr.iter()
+                                    .filter_map(|i| i.as_str().map(|s| s.to_string()))
+                                    .collect()
+                            });
+                    }
+                }
+            }
+        }
+    }
     {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
         repository::save_discipline(&conn, &d).map_err(|e| e.to_string())?;
