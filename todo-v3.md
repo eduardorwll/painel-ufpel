@@ -24,8 +24,10 @@
   - Acceptance: ficha + `Objetivo Geral` + equipe + financeiro **opcional** (`fontes`/`plano`); ausente quando vazio.
   - Verify: 4 testes de fixture (com/sem financeiro) + teste real → **3.172 projetos**; 10885 com equipe=10 e financeiro.
   - Arquivos: `src-tauri/src/scraper_projetos.rs`, `tests/fixtures/projetos-*.html`.
-- [ ] **A6 · `scraper-unidades`** — `list_unidades` (556) + `get_unidade` (hierarquia).
-  - Verify: `cargo test`.
+- [x] **A6 · `scraper-unidades`** — `list_unidades` (índice) + `get_unidade` on-demand.
+  - Acceptance: ficha + hierarquia (`Unidade Superior`).
+  - Verify: 3 testes de fixture + teste real → **556 unidades**; DF 386 → superior Instituto de Física e Matemática.
+  - Arquivos: `src-tauri/src/scraper_unidades.rs`, `tests/fixtures/unidades-*.html`.
 - [ ] **Checkpoint A** — `scrape_status` reflete os 5 tipos; índice em cache < 2s.
 
 ## Fase B — Navegação e páginas de índice

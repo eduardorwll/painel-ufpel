@@ -10,6 +10,7 @@ mod scraper_cursos;
 mod scraper_disciplinas;
 mod scraper_professores;
 mod scraper_projetos;
+mod scraper_unidades;
 mod servidor;
 
 use commands::Db;
@@ -42,6 +43,8 @@ pub fn run() {
             commands::get_servidor,
             commands::list_projetos,
             commands::get_projeto,
+            commands::list_unidades,
+            commands::get_unidade,
             commands::scrape_course,
             commands::get_disciplina,
             commands::data_status,

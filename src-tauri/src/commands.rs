@@ -1,5 +1,5 @@
-use crate::models::{AcademicCalendar, Course, CursoDetalhe, CursoResumo, Discipline, DisciplinaResumo, GradeOficial, NotaRegistro, ProfessorPerfil, ProjetoDetalhe, ProjetoListado, Selecao, ServidorDetalhe, ServidorResumo};
-use crate::{calendario, repository, scraper, scraper_core, scraper_cursos, scraper_disciplinas, scraper_professores, scraper_projetos, servidor};
+use crate::models::{AcademicCalendar, Course, CursoDetalhe, CursoResumo, Discipline, DisciplinaResumo, GradeOficial, NotaRegistro, ProfessorPerfil, ProjetoDetalhe, ProjetoListado, Selecao, ServidorDetalhe, ServidorResumo, UnidadeDetalhe, UnidadeResumo};
+use crate::{calendario, repository, scraper, scraper_core, scraper_cursos, scraper_disciplinas, scraper_professores, scraper_projetos, scraper_unidades, servidor};
 use rusqlite::Connection;
 use serde::Serialize;
 use std::sync::Mutex;
@@ -499,6 +499,63 @@ pub async fn get_projeto(db: State<'_, Db>, id: String) -> Result<ProjetoDetalhe
     {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
         scraper_core::put(&conn, &url, "projetos", &id, &json, now).map_err(|e| e.to_string())?;
+    }
+    Ok(d)
+}
+
+
+#[tauri::command]
+pub async fn list_unidades(db: State<'_, Db>) -> Result<Vec<UnidadeResumo>, String> {
+    let now = scraper_core::now_secs();
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::init(&conn).map_err(|e| e.to_string())?;
+        if let Some(json) =
+            scraper_core::get(&conn, scraper_unidades::INDEX_URL, now, scraper_core::TTL_1D)
+                .map_err(|e| e.to_string())?
+        {
+            if let Ok(list) = serde_json::from_str::<Vec<UnidadeResumo>>(&json) {
+                return Ok(list);
+            }
+        }
+    }
+    let html = scraper_unidades::fetch_index_html()
+        .await
+        .map_err(|e| e.to_string())?;
+    let list = scraper_unidades::parse_unidades_index(&html);
+    let json = serde_json::to_string(&list).map_err(|e| e.to_string())?;
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::put(&conn, scraper_unidades::INDEX_URL, "unidades", "index", &json, now)
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(list)
+}
+
+#[tauri::command]
+pub async fn get_unidade(db: State<'_, Db>, id: String) -> Result<UnidadeDetalhe, String> {
+    let url = scraper_unidades::by_id_url(&id);
+    let now = scraper_core::now_secs();
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::init(&conn).map_err(|e| e.to_string())?;
+        if let Some(json) = scraper_core::get(&conn, &url, now, scraper_core::TTL_1D)
+            .map_err(|e| e.to_string())?
+        {
+            if let Ok(d) = serde_json::from_str::<UnidadeDetalhe>(&json) {
+                return Ok(d);
+            }
+        }
+    }
+    let html = scraper_unidades::fetch_by_id_html(&id)
+        .await
+        .map_err(|e| e.to_string())?;
+    let d = scraper_unidades::parse_unidade_detail(&html, &id)
+        .ok_or_else(|| format!("não foi possível interpretar a unidade {id}"))?;
+    let json = serde_json::to_string(&d).map_err(|e| e.to_string())?;
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::put(&conn, &url, "unidades", &id, &json, now).map_err(|e| e.to_string())?;
     }
     Ok(d)
 }

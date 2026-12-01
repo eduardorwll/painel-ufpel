@@ -299,3 +299,31 @@ pub struct ProjetoDetalhe {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub financeiro: Option<ProjetoFinanceiro>,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnidadeResumo {
+    pub id: String,
+    pub nome: String,
+    pub tipo: String,
+    pub unidade_superior: String,
+    pub sigla: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnidadeDetalhe {
+    pub id: String,
+    pub nome: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sigla: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub siorg: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub descricao: Option<String>,
+    /// Hierarquia: unidade imediatamente superior (se houver).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unidade_superior: Option<String>,
+    /// Ficha completa (Diretor/Chefe/Coordenador etc. variam por tipo de unidade).
+    pub ficha: std::collections::HashMap<String, String>,
+}
