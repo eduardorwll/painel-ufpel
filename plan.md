@@ -319,3 +319,17 @@ Ajustes de usabilidade pedidos após o MVP:
 8. **Scraping** = determinístico + fallback por IA.
 9. **Endpoints IA** = opencode go `…/api/experimental/generate/text`; Gemini `/v1beta/interactions` (verificar).
 10. **E2E** = Playwright (web) + tauri-driver (desktop).
+
+---
+
+## 14. Roadmap v3 — Mapeamento 1:1 do portal (em andamento)
+
+> **Sequência (decidida com o dono):** (1) plano do mapeamento Playwright → (2) mapeamento
+> concluído e documentado → (3) planejamento final → (4) checklist de execução **só após
+> confirmação**.
+
+- **Plano extenso do mapeamento:** [`docs/mapeamento-portal.md`](file:///home/eduardorwll/Projects/Sandbox/src/painel-ufpel/docs/mapeamento-portal.md).
+- **Backlog de requisitos** (Adicionais OBRIGATÓRIOS `RQ-01`…`RQ-17`) está catalogado em
+  `docs/mapeamento-portal.md` §8 e será desdobrado em tarefas no planejamento final.
+
+**Estado:** fase 1 (plano) escrita; aguardando revisão do dono antes de executar o mapeamento.

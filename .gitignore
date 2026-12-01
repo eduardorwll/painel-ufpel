@@ -7,7 +7,7 @@ src-tauri/target/
 src-tauri/gen/
 
 # Grafos de contexto (gerados)
-graft/
+/graft/
 graphify-out/
 
 # Segredos / credenciais locais (NUNCA commitar)
