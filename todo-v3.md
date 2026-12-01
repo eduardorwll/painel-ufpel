@@ -82,7 +82,7 @@
   - Verify: `cargo test`.
 - [x] **E3 · botão "Reindexar base"** — Configurações chama `chat_reindex` e atualiza o status.
   - Verify: Playwright.
-- [ ] **E4 · grafo no CI** (bloqueado: exige secret `OPENCODE_API_KEY`; sem ele o passo não roda) — release roda `indexar-base.sh` (chave em secret) e falha se o grafo
+- [x] **E4 · grafo no CI** — workflow `grafo.yml` (dispatch + reutilizável) gera com `qwen4-max`, valida e sobe artifact; `release.yml` depende dele e baixa o asset. `bundle.resources` inclui `assets/graph.json` (placeholder versionado).
       não for gerado.
 - [x] **E5 · scrapers sob demanda no chat** — busca local vazia → pede permissão → dispara o
       módulo scraper → reindexa.

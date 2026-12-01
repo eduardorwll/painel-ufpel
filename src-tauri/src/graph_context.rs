@@ -235,11 +235,15 @@ mod tests {
     fn loads_asset_when_script_was_run() {
         let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/graph.json");
         if p.exists() {
-            let g = load(None).expect("grafo empacotado");
+            let g = load(None).expect("json válido");
             let s = g.status();
-            println!("grafo: {} nós, {} arestas, {} comunidades", s.nodes, s.edges, s.communities);
-            assert!(s.nodes > 0);
-            assert!(g.context_for("sidebar", 5).len() > 0);
+            if s.nodes == 0 {
+                // Placeholder versionado no repo; o grafo real vem de scripts/empacotar-grafo.sh.
+                println!("placeholder vazio (esperado no repositório)");
+            } else {
+                println!("grafo: {} nós, {} arestas, {} comunidades", s.nodes, s.edges, s.communities);
+                assert!(g.context_for("sidebar", 5).len() > 0);
+            }
         }
     }
 
