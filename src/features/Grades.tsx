@@ -94,6 +94,7 @@ export function Grades({ course }: { course: Course }) {
                     max={10}
                     step={0.1}
                     placeholder="nota"
+                    aria-label={`Nota de ${d.nome}`}
                     value={n?.nota ?? ""}
                     onChange={(e) =>
                       upsertNota({
@@ -111,6 +112,7 @@ export function Grades({ course }: { course: Course }) {
                     max={10}
                     step={0.1}
                     placeholder="exame"
+                    aria-label={`Exame de ${d.nome}`}
                     value={n?.exame ?? ""}
                     onChange={(e) =>
                       upsertNota({
@@ -155,22 +157,24 @@ export function Grades({ course }: { course: Course }) {
       </div>
 
       {showReport && (
-        <Card>
-          <h2 className="mb-2 text-sm font-semibold">Relatório do semestre</h2>
-          <ul className="space-y-1 text-sm">
-            {report.map((r) => (
-              <li key={r.nome} className="flex items-center justify-between gap-2">
-                <span className="truncate">{r.nome}</span>
-                <Badge tone={TONE[r.st]}>{r.st}</Badge>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-            {foco.length > 0
-              ? `Foco: ${foco.map((f) => f.nome).join(", ")}.`
-              : "Nenhuma disciplina em exame/reprovação. Bom trabalho!"}
-          </p>
-        </Card>
+        <div data-testid="relatorio">
+          <Card>
+            <h2 className="mb-2 text-sm font-semibold">Relatório do semestre</h2>
+            <ul className="space-y-1 text-sm">
+              {report.map((r) => (
+                <li key={r.nome} className="flex items-center justify-between gap-2">
+                  <span className="truncate">{r.nome}</span>
+                  <Badge tone={TONE[r.st]}>{r.st}</Badge>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+              {foco.length > 0
+                ? `Foco: ${foco.map((f) => f.nome).join(", ")}.`
+                : "Nenhuma disciplina em exame/reprovação. Bom trabalho!"}
+            </p>
+          </Card>
+        </div>
       )}
     </div>
   );

@@ -1,16 +1,8 @@
 import { expect, test } from "@playwright/test";
-
-async function completeOnboardingIfNeeded(page: import("@playwright/test").Page) {
-  const nome = page.getByPlaceholder("Seu nome");
-  if (await nome.isVisible().catch(() => false)) {
-    await nome.fill("Estudante Teste");
-    await page.getByRole("button", { name: "Começar" }).click();
-  }
-}
+import { entrar } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
-  await completeOnboardingIfNeeded(page);
+  await entrar(page);
 });
 
 test("abre no Dashboard", async ({ page }) => {
@@ -40,19 +32,24 @@ test("navega pelas abas principais", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Ecossistema" })).toBeVisible();
 });
 
-test("adiciona disciplina à grade pelo simulador", async ({ page }) => {
+test("adiciona turma pelo simulador e reflete na grade", async ({ page }) => {
   await page.getByRole("button", { name: "Simulador de rematrícula" }).click();
-  // Abre a primeira disciplina e adiciona a primeira turma.
-  const firstDiscipline = page.locator("main button").filter({ hasText: "ALGORITMOS" }).first();
-  if (await firstDiscipline.isVisible().catch(() => false)) {
-    await firstDiscipline.click();
-    const addBtn = page.getByRole("button", { name: /Adicionar turma/ }).first();
-    if (await addBtn.isVisible().catch(() => false)) {
-      await addBtn.click();
-    }
-  }
+  await expect(page.getByRole("heading", { name: "Simulador de rematrícula" })).toBeVisible();
+
+  await page.getByPlaceholder(/Buscar por nome ou código/).fill("ALGORITMOS");
+  const linha = page.locator("main button").filter({ hasText: "ALGORITMOS E PROGRAMAÇÃO" }).first();
+  await expect(linha).toBeVisible();
+  await linha.click();
+
+  const adicionar = page.getByRole("button", { name: /Adicionar turma/ }).first();
+  await expect(adicionar).toBeVisible();
+  await adicionar.click();
+
+  // Efeito real: a disciplina passa a constar como "na grade".
+  await expect(page.getByText("na grade").first()).toBeVisible();
+
   await page.getByRole("button", { name: "Grade", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Grade semanal" })).toBeVisible();
+  await expect(page.getByText(/^\s*1 disciplina\(s\)/)).toBeVisible();
 });
 
 test("perfil limita semestre a 8", async ({ page }) => {

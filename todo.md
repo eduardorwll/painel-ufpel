@@ -168,7 +168,7 @@
 - **Acceptance:** e2e dos fluxos: onboarding → matriz → grade (drag/conflito) → notas → config → export.
 - **Verify:** `bunx playwright test`.
 - **Deps:** V2.1–V2.5 · **Files:** `e2e/*.spec.ts`, `playwright.config.ts`.
-- **Status:** ✅ **6 testes**: 4 smoke (onboarding, 8 abas, adicionar turma, sem "carga máxima") + 2 em `e2e/flows.e2e.ts` (**drag** dnd-kit e **export .ics** com `UNTIL=20261212` + "Início dos exames") + 3 break-ui.
+- **Status:** ✅ **13 testes**: 4 smoke (abas, adicionar turma **com efeito "na grade"**, sem "carga máxima") + 1 **onboarding dedicado** (Bem-vindo, autofocus, Enter, persistência no reload) + 5 flows (**drag** dnd-kit, **conflito** de horário, **notas + Calcular** com relatório escopado, **tema + provider de IA** persistentes, **export .ics** com aula/RRULE/EXDATE/fim/exames) + 3 break-ui. Revisão em dois eixos aplicada (achados corrigidos).
 
 ### Task 24 — E2E no desktop
 - **Acceptance:** e2e no app real (fluxo crítico).

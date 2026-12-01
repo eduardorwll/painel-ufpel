@@ -1,4 +1,5 @@
 import { test } from "@playwright/test";
+import { completarOnboarding } from "./helpers";
 
 const widths = [1440, 768, 390];
 
@@ -7,11 +8,7 @@ for (const w of widths) {
     await page.setViewportSize({ width: w, height: 900 });
     await page.goto("/?data=worst");
 
-    const nome = page.getByPlaceholder("Seu nome");
-    if (await nome.isVisible().catch(() => false)) {
-      await nome.fill("Estudante");
-      await page.getByRole("button", { name: "Começar" }).click();
-    }
+    await completarOnboarding(page);
     await page.waitForTimeout(250);
     await page.screenshot({ path: `test-results/break-ui/dashboard-${w}.png`, fullPage: true });
 
