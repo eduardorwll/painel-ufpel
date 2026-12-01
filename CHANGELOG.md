@@ -5,6 +5,33 @@ Todas as mudanças relevantes do **e-UFPEL** são registradas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.2.0] — 2026-12-01
+
+### Adicionado
+- **Configurações unificadas** (Perfil + IA + aparência), chave mascarada no keyring,
+  endpoints opencode go/Gemini e erros humanizados.
+- **Scraper de disciplina** com turmas/professores reais, ementa/objetivos/bibliografia e
+  **origem visível** (links para o portal).
+- **Calendário CRA** com exames e dias facultativos; `.ics` com `EXDATE` e evento de exames.
+- **Fallback de parsing por IA** quando ementa/bibliografia vêm vazios.
+- **Grade oficial por semestre** + aba **Histórico**; semestres passados editáveis com dupla confirmação.
+- **Notas** só da grade oficial, presets e botão **"Calcular"** com relatório ("foco em X").
+- **Auto-avanço de semestre** ao fim do último dia letivo.
+- **Onboarding** (nome/curso/semestre) com `Enter` para concluir.
+- **Drag & drop** por turma com drop zone clara e badge de pré-requisito.
+- **Export `.ics`** com diálogo nativo de destino e datas corretas do calendário.
+- Toggle dev **Demo/Worst case** com fixtures extremas (break-ui).
+- **E2E**: 13 testes Playwright + E2E gráfico do desktop (Xvfb + xdotool) + harness tauri-driver no CI.
+
+### Corrigido
+- Drag & drop não registrava o drop (`DndContext` envolvia só a lista).
+- Salvar a grade de um semestre passado gravava no semestre atual.
+- Badge de pré-requisitos quebrava no mobile; nomes truncados sem tooltip; "Prof. Exemplo" removido.
+- Spec do Playwright conflitava com `bun test` (renomeado para `.e2e.ts`).
+
+### Qualidade
+- 43 testes unitários, 21 testes Rust, 13 E2E, contraste WCAG verificado por teste.
+
 ## [0.1.2] — 2026-12-01
 
 ### Adicionado
