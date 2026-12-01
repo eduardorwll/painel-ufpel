@@ -234,7 +234,7 @@ Detalhes completos em [PRIVACY.md](PRIVACY.md).
 - [x] **Fase 4** — Matriz curricular (flags, pré-requisitos, progresso)
 - [x] **Fase 5** — Grade semanal (drag & drop + conflitos em tempo real)
 - [x] **Fase 7–8** — Perfil + notas (regra 7/3/exame)
-- [x] **Fase 10** — Cockpit (métricas + insights determinísticos + UI de IA)
+- [x] **Fase 10** — Cockpit + IA live (opencode go / Gemini)
 - [x] **Fase 3** — Calendário acadêmico (parser CRA + recessos no export)
 - [x] **Fase 6** — Ecossistema (professores, projetos, outros cursos)
 - [x] **Fase 9** — Export: ICS + OAuth Google (código pronto)

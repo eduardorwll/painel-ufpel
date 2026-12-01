@@ -53,10 +53,12 @@
 - [ ] Scraper real de professor/projetos/outros cursos (hoje amostra; backend a expandir)
 - **Verify:** `bun run build` ✓
 
-### Fase 10 — IA live
-- [ ] Chamada real **opencode go** / **Gemini** (chave no keyring)
-- [ ] Fallback determinístico quando desligado
-- **Verify:** mock do client + teste manual com provider
+### Fase 10 — IA live — concluído (código)
+- [x] Comando `ai_insights` (opencode go OpenAI-compatible + Gemini) com chave no keyring
+- [x] Cockpit: provider/modelo/base URL/chave + "Gerar insights com IA"
+- [x] Fallback determinístico quando desligado/erro
+- [ ] Validar com chave real de provider (manual)
+- **Verify:** `cargo test` (extração de resposta) ✓
 
 ### Fase 11 — Polish e lançamento
 - [ ] Empacotar a fonte **Chakra Petch** localmente (offline)

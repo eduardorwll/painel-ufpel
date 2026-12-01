@@ -1,3 +1,4 @@
+mod ai;
 mod calendario;
 mod commands;
 mod google;
@@ -33,6 +34,9 @@ pub fn run() {
             google::google_status,
             google::google_connect,
             google::google_add_events,
+            ai::ai_set_key,
+            ai::ai_status,
+            ai::ai_insights,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

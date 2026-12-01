@@ -1,6 +1,8 @@
+import { invoke } from "@tauri-apps/api/core";
 import { Sparkles, ToggleLeft, ToggleRight } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Badge, Button, Card, Field, Select } from "../components/ui";
+import { Badge, Button, Card, Field, Input, Select } from "../components/ui";
+import { inTauri } from "../lib/data";
 import { cargaHorariaSemanal, computeConflitos, resolveGrade, totalCreditos } from "../lib/grade";
 import { situacao } from "../lib/grade-rules";
 import type { Course } from "../lib/types";
@@ -21,18 +23,30 @@ const OPENCODE_MODELS = [
 
 const GEMINI_MODELS = ["gemini-4-argon", "gemini-2.5-pro", "gemini-2.5-flash"];
 
+type Provider = "opencode-go" | "gemini";
+
+const DEFAULT_BASE_URL: Record<Provider, string> = {
+  "opencode-go": "https://api.opencode.ai/v1",
+  gemini: "https://generativelanguage.googleapis.com",
+};
+
 export function Cockpit({ course }: { course: Course }) {
   const { selecionadas, notas, self, tetoCreditos } = useAppStore();
   const [aiEnabled, setAiEnabled] = useState(false);
-  const [provider, setProvider] = useState<"opencode-go" | "gemini">("opencode-go");
+  const [provider, setProvider] = useState<Provider>("opencode-go");
   const [model, setModel] = useState(OPENCODE_MODELS[0]);
+  const [baseUrl, setBaseUrl] = useState(DEFAULT_BASE_URL["opencode-go"]);
+  const [aiKey, setAiKey] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiText, setAiText] = useState<string | null>(null);
+  const [aiMsg, setAiMsg] = useState<string | null>(null);
+
+  const models = provider === "opencode-go" ? OPENCODE_MODELS : GEMINI_MODELS;
 
   const grade = resolveGrade(course, selecionadas);
   const conflitos = computeConflitos(course, selecionadas, { tetoCreditos });
   const creditos = totalCreditos(grade);
   const carga = cargaHorariaSemanal(grade);
-
-  const models = provider === "opencode-go" ? OPENCODE_MODELS : GEMINI_MODELS;
 
   const insights = useMemo(() => {
     const out: string[] = [];
@@ -49,6 +63,60 @@ export function Cockpit({ course }: { course: Course }) {
     if (out.length === 0) out.push("Nada crítico no momento. Continue planejando o semestre.");
     return out;
   }, [conflitos, creditos, tetoCreditos, carga, notas, self]);
+
+  function buildPrompt(): string {
+    return [
+      "Você é um assistente acadêmico de um estudante de Ciência da Computação da UFPel.",
+      "Dê de 3 a 5 recomendações curtas, práticas e priorizadas, em português.",
+      "",
+      `Disciplinas na grade: ${grade.map((s) => `${s.disciplina.nome} (${s.turma.identificador})`).join(", ") || "nenhuma"}.`,
+      `Créditos: ${creditos}. Carga semanal: ${carga}h.`,
+      `Conflitos: ${conflitos.length}.`,
+      `Insights automáticos: ${insights.join("; ")}.`,
+      `Autopercepção: ${
+        Object.entries(self)
+          .map(
+            ([k, v]) =>
+              `${k}: confiança ${v.confianca}/5, dificuldade ${v.dificuldade}/5, ${v.horas}h/sem, estresse ${v.estresse}/5`,
+          )
+          .join("; ") || "sem registros"
+      }.`,
+    ].join("\n");
+  }
+
+  async function saveKey() {
+    if (!inTauri || !aiKey) return;
+    try {
+      await invoke("ai_set_key", { provider, key: aiKey });
+      setAiKey("");
+      setAiMsg("Chave salva no keyring.");
+    } catch (e) {
+      setAiMsg(String(e));
+    }
+  }
+
+  async function gerarIA() {
+    if (!inTauri) {
+      setAiMsg("A IA roda no app desktop.");
+      return;
+    }
+    setAiBusy(true);
+    setAiMsg(null);
+    setAiText(null);
+    try {
+      const text = await invoke<string>("ai_insights", {
+        provider,
+        baseUrl,
+        model,
+        prompt: buildPrompt(),
+      });
+      setAiText(text);
+    } catch (e) {
+      setAiMsg(String(e));
+    } finally {
+      setAiBusy(false);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -81,7 +149,8 @@ export function Cockpit({ course }: { course: Course }) {
         <Card>
           <p className="text-sm text-slate-500 dark:text-slate-400">Autopercepção</p>
           <p className="tnum mt-1 text-2xl font-semibold">
-            {Object.keys(self).length} <span className="text-sm font-normal text-slate-400">registros</span>
+            {Object.keys(self).length}{" "}
+            <span className="text-sm font-normal text-slate-400">registros</span>
           </p>
         </Card>
       </div>
@@ -89,7 +158,7 @@ export function Cockpit({ course }: { course: Course }) {
       <Card>
         <div className="mb-2 flex items-center gap-2">
           <Sparkles size={16} className="text-blue-600" />
-          <h2 className="text-sm font-semibold">Insights</h2>
+          <h2 className="text-sm font-semibold">Insights (automático)</h2>
           <Badge tone={aiEnabled ? "violet" : "slate"}>{aiEnabled ? "IA" : "determinístico"}</Badge>
         </div>
         <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600 dark:text-slate-300">
@@ -97,38 +166,64 @@ export function Cockpit({ course }: { course: Course }) {
             <li key={i}>{i}</li>
           ))}
         </ul>
-        {aiEnabled && (
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            No desktop, os insights usam {provider} / {model} com a chave no keyring do SO.
-            Nesta demo (navegador), o fallback determinístico é exibido.
-          </p>
-        )}
       </Card>
 
       {aiEnabled && (
-        <Card className="grid gap-3 sm:grid-cols-2">
-          <Field label="Provider">
-            <Select
-              value={provider}
-              onChange={(e) => {
-                const p = e.target.value as "opencode-go" | "gemini";
-                setProvider(p);
-                setModel((p === "opencode-go" ? OPENCODE_MODELS : GEMINI_MODELS)[0]);
-              }}
-            >
-              <option value="opencode-go">opencode go</option>
-              <option value="gemini">Gemini API</option>
-            </Select>
-          </Field>
-          <Field label="Modelo">
-            <Select value={model} onChange={(e) => setModel(e.target.value)}>
-              {models.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </Select>
-          </Field>
+        <Card className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Provider">
+              <Select
+                value={provider}
+                onChange={(e) => {
+                  const p = e.target.value as Provider;
+                  setProvider(p);
+                  setModel((p === "opencode-go" ? OPENCODE_MODELS : GEMINI_MODELS)[0]);
+                  setBaseUrl(DEFAULT_BASE_URL[p]);
+                  setAiText(null);
+                  setAiMsg(null);
+                }}
+              >
+                <option value="opencode-go">opencode go</option>
+                <option value="gemini">Gemini API</option>
+              </Select>
+            </Field>
+            <Field label="Modelo">
+              <Select value={model} onChange={(e) => setModel(e.target.value)}>
+                {models.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Base URL">
+              <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
+            </Field>
+            <Field label="API key (vai para o keyring)">
+              <Input
+                type="password"
+                placeholder="sk-..."
+                value={aiKey}
+                onChange={(e) => setAiKey(e.target.value)}
+              />
+            </Field>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={saveKey} disabled={!aiKey}>
+              Salvar chave
+            </Button>
+            <Button onClick={gerarIA} disabled={aiBusy || grade.length === 0}>
+              <Sparkles size={16} /> {aiBusy ? "Gerando…" : "Gerar insights com IA"}
+            </Button>
+          </div>
+
+          {aiMsg && <p className="text-xs text-slate-500 dark:text-slate-400">{aiMsg}</p>}
+          {aiText && (
+            <div className="whitespace-pre-line rounded-lg bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-950 dark:text-slate-200">
+              {aiText}
+            </div>
+          )}
         </Card>
       )}
     </div>
