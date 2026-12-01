@@ -24,3 +24,6 @@ Thumbs.db
 # Playwright
 test-results/
 playwright-report/
+
+# Binários locais do E2E gráfico (Xvfb/xdotool extraídos sem root)
+.tools/

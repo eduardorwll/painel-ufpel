@@ -146,8 +146,9 @@
 
 ### Task 22 — break-ui (dados extremos)
 - **Acceptance:** toggle dev "Demo/Worst case" com nomes longos, lista vazia, 1 item, 1000+ turmas, diacríticos; relatório de quebras + fixes.
-- **Verify:** manual + screenshots.
-- **Deps:** — · **Files:** `src/lib/sample-data.ts` (fixtures worst-case).
+- **Verify:** `e2e/break-ui.e2e.ts` (3 larguras, `overflowX=0`) + screenshots inspecionados + fixes aplicados.
+- **Deps:** — · **Files:** `src/lib/sample-data.ts` (fixtures worst-case), `src/components/DevDataToggle.tsx`, `e2e/break-ui.e2e.ts`.
+- **Status:** ✅ toggle dev-only, 9 screenshots (1440/768/390); quebras corrigidas (badge de pré-req compacto, `title` em nomes truncados, professores reais). Também rodado no **desktop real** via `scripts/desktop-e2e.sh`.
 
 ### Checkpoint V2.5 — bugs de UI resolvidos; .ics correto; UI resistente a dados extremos.
 
@@ -155,17 +156,18 @@
 
 ## ✅ Fase V2.6 · Testes E2E — concluída (Playwright + CI)
 
-> Task 23 (Playwright: 4 testes) e 25 (CI roda E2E). Task 24: harness/config adicionado (`e2e-desktop/`); execução requer `tauri-driver` + `WebKitWebDriver` + display.
+> Task 23 (Playwright: 4 testes), 24 (E2E gráfico do desktop via Xvfb + xdotool) e 25 (CI roda E2E). O WebDriver (`tauri-driver`) exige `WebKitWebDriver`, indisponível no Arch.
 
 ### Task 23 — Playwright (web)
 - **Acceptance:** e2e dos fluxos: onboarding → matriz → grade (drag/conflito) → notas → config → export.
 - **Verify:** `bunx playwright test`.
 - **Deps:** V2.1–V2.5 · **Files:** `e2e/*.spec.ts`, `playwright.config.ts`.
 
-### Task 24 — tauri-driver (desktop)
+### Task 24 — E2E no desktop
 - **Acceptance:** e2e no app real (fluxo crítico).
-- **Verify:** `tauri-driver` + webdriver.
-- **Deps:** T23 · **Files:** `src-tauri/tests/e2e.rs` (ou spec).
+- **Verify:** ✅ `bun run e2e:desktop:graphics` (Xvfb + xdotool: onboarding → 8 abas → worst case, 12 screenshots, asserções de Δ px). WebDriver (`tauri-driver`) fica disponível em `e2e-desktop/` para ambientes com `WebKitWebDriver`.
+- **Deps:** T23 · **Files:** `scripts/desktop-e2e.sh`, `scripts/fetch-e2e-tools.sh`, `e2e-desktop/`, `docs/e2e-desktop.md`.
+- **Status:** ✅ gráfico executado neste ambiente; ⚠️ WebDriver bloqueado (Arch não empacota `WebKitWebDriver`).
 
 ### Task 25 — CI roda E2E
 - **Acceptance:** `ci.yml` executa unit + E2E web.
