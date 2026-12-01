@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  BookOpen,
   CalendarDays,
   Gauge,
   GraduationCap,
@@ -20,6 +21,7 @@ export type TabId =
   | "matriz"
   | "grade"
   | "disciplina"
+  | "disciplinas"
   | "config"
   | "notas"
   | "historico"
@@ -30,6 +32,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "matriz", label: "Simulador de rematrícula", icon: Table2 },
   { id: "grade", label: "Grade", icon: CalendarDays },
+  { id: "disciplinas", label: "Disciplinas", icon: BookOpen },
   { id: "notas", label: "Notas", icon: GraduationCap },
   { id: "historico", label: "Histórico", icon: History },
   { id: "cockpit", label: "Cockpit", icon: Gauge },

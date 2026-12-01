@@ -36,7 +36,7 @@
   - Verify: Playwright `tema é um interruptor no rodapé da sidebar` + `Configurações` acessível por nome.
 - [x] **B2 · `onboarding`** — gaveta com todos os cursos (busca/filtros) + meta estática.
   - Verify: Playwright (seleciona curso e persiste).
-- [ ] **B3 · `disciplinas-page`** — aba "Disciplinas" (índice/filtros, sem adicionar; detalhe on-demand).
+- [x] **B3 · `disciplinas-page`** — aba "Disciplinas" (índice/filtros, sem adicionar; detalhe on-demand).
   - Verify: Playwright + `cargo test`.
 - [ ] **B4 · `projetos-page`** — aba "Projetos" (lista/filtros/ordenação + detalhe com links internos).
   - Verify: Playwright + `cargo test`.

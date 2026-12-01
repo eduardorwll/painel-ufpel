@@ -10,6 +10,7 @@ import { Cockpit } from "./features/Cockpit";
 import { Configuracoes } from "./features/Configuracoes";
 import { Dashboard } from "./features/Dashboard";
 import { Disciplina } from "./features/Disciplina";
+import { Disciplinas } from "./features/Disciplinas";
 import { Ecosystem } from "./features/Ecosystem";
 import { Grades } from "./features/Grades";
 import { Historico } from "./features/Historico";
@@ -116,6 +117,7 @@ export default function App() {
               {tab === "disciplina" && (
                 <Disciplina course={course} codigo={selected} onBack={() => setTab("matriz")} />
               )}
+              {tab === "disciplinas" && <Disciplinas />}
               {tab === "config" && <Configuracoes course={course} />}
               {tab === "notas" && <Grades course={course} />}
               {tab === "historico" && <Historico onOpenGrade={() => setTab("grade")} />}
