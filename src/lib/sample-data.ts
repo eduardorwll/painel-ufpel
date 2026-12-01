@@ -24,7 +24,9 @@ function turma(
     vagas: extra.vagas ?? 30,
     matriculados: extra.matriculados ?? 12,
     cursos: extra.cursos ?? ["3900"],
-    professores: extra.professores ?? [{ nome: "Prof. Exemplo", papel: "RESPONSAVEL" }],
+    professores: extra.professores ?? [
+      { nome: "Guilherme Tomaschewski Netto", papel: "RESPONSAVEL" },
+    ],
     horarios,
   };
 }
@@ -48,11 +50,25 @@ const SLOT_PATTERNS: TimeBlock[][] = [
   [T("QUA", "17:10", "18:50")],
 ];
 
-/** Duas turmas por disciplina (horários distintos) para simular escolha real. */
+const NOMES_PROFESSORES = [
+  "Guilherme Tomaschewski Netto",
+  "Ana Marilza Pernas Fleischmann",
+  "Daiane Fonseca Freitas",
+  "Luciano Volcan Agostini",
+  "Anderson Priebe Ferrugem",
+];
+
+/** Duas turmas por disciplina (horários e professores distintos) para simular escolha real. */
 function autoTurmas(codigo: string, i: number): Turma[] {
   return [
-    turma(codigo, "T1", SLOT_PATTERNS[i % SLOT_PATTERNS.length]),
-    turma(codigo, "T2", SLOT_PATTERNS[(i + 5) % SLOT_PATTERNS.length]),
+    turma(codigo, "T1", SLOT_PATTERNS[i % SLOT_PATTERNS.length], {
+      professores: [{ nome: NOMES_PROFESSORES[i % NOMES_PROFESSORES.length], papel: "RESPONSAVEL" }],
+    }),
+    turma(codigo, "T2", SLOT_PATTERNS[(i + 5) % SLOT_PATTERNS.length], {
+      professores: [
+        { nome: NOMES_PROFESSORES[(i + 1) % NOMES_PROFESSORES.length], papel: "RESPONSAVEL" },
+      ],
+    }),
   ];
 }
 
@@ -220,6 +236,58 @@ export function allDisciplines(course: Course): Discipline[] {
 export function findDiscipline(course: Course, codigo: string): Discipline | undefined {
   return allDisciplines(course).find((x) => x.codigo === codigo);
 }
+
+/**
+ * Dados "worst case" para o break-ui (dev-only): nomes muito longos, muitos
+ * pré-requisitos, disciplina sem turma e lista grande de optativas.
+ */
+export const worstCourse: Course = {
+  codigo: "3900",
+  nome: "Ciência da Computação — Bacharelado com Ênfase em Sistemas Complexos e Computação de Alto Desempenho",
+  semestres: [
+    {
+      numero: 1,
+      disciplinas: [
+        d(
+          "22000999",
+          "INTRODUÇÃO ÀS METODOLOGIAS AVANÇADAS DE PESQUISA OPERACIONAL E OTIMIZAÇÃO COMBINATÓRIA APLICADA A SISTEMAS COMPLEXOS E DISTRIBUÍDOS",
+          "OBRIGATORIA",
+          4,
+          60,
+          1,
+          ["22000294", "22000196", "22000207", "22000224", "22000293", "22000296", "11100058", "22000295"],
+          autoTurmas("22000999", 0),
+        ),
+        d("22000998", "DISCIPLINA SEM TURMA OFERTADA", "OBRIGATORIA", 0, 0, 1, [], []),
+        d(
+          "22000997",
+          "LABORATÓRIO DE PESQUISA APLICADA COM NOME MUITO LONGO PARA TESTAR TRUNCAMENTO E QUEBRA DE LINHA",
+          "OBRIGATORIA",
+          4,
+          60,
+          1,
+          [],
+          autoTurmas("22000997", 1),
+        ),
+      ],
+    },
+  ],
+  optativas: Array.from({ length: 40 }, (_, i) =>
+    d(
+      `2299${String(i).padStart(4, "0")}`,
+      `OPTATIVA DE NOME EXTREMAMENTE LONGO PARA TESTAR A LISTA ${i + 1} — TÓPICOS ESPECIAIS EM COMPUTAÇÃO`,
+      "OPTATIVA",
+      4,
+      60,
+      null,
+      [],
+      autoTurmas(`2299${String(i).padStart(4, "0")}`, i),
+    ),
+  ),
+  complementares: [
+    d("22000175", "ATIVIDADES COMPLEMENTARES", "COMPLEMENTAR", 0, 320, null, [], []),
+  ],
+};
 
 export const sampleProfessores: ProfessorPerfil[] = [
   {

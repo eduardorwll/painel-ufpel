@@ -373,6 +373,7 @@ export function Calendar({ course, calendar }: { course: Course; calendar: Acade
                           return (
                             <div
                               key={`${s.disciplina.codigo}-${idx}`}
+                              title={s.disciplina.nome}
                               style={{ top: topOf(b.inicio), height: heightOf(b.inicio, b.fim) }}
                               className={cn(
                                 "absolute inset-x-1 overflow-hidden rounded-lg px-2 py-1 text-[11px] leading-tight text-white shadow",

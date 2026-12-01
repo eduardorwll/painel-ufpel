@@ -117,7 +117,7 @@
 
 ## 🚧 Fase V2.5 · UI polish + export (`ui-polish` + `export-ics`)
 
-> ✅ Task 17/18/19/20/21 (drag, pré-req, sidebar, flexbox, .ics com destino). ⏳ Task 22 (break-ui manual).
+> ✅ Task 17/18/19/20/21/22 (drag, pré-req, sidebar, flexbox, `.ics` com destino, break-ui com worst-case + screenshots + fixes).
 
 ### Task 17 — Drag & drop (fix)
 - **Acceptance:** pill **não some atrás do calendário** (z-index) e a **drop zone** fica clara; drop adiciona pela turma escolhida.
@@ -155,7 +155,7 @@
 
 ## ✅ Fase V2.6 · Testes E2E — concluída (Playwright + CI)
 
-> Task 23 (Playwright: 4 testes passando) e 25 (CI roda E2E). Task 24 (tauri-driver) pendente — precisa de display/WebDriver.
+> Task 23 (Playwright: 4 testes) e 25 (CI roda E2E). Task 24: harness/config adicionado (`e2e-desktop/`); execução requer `tauri-driver` + `WebKitWebDriver` + display.
 
 ### Task 23 — Playwright (web)
 - **Acceptance:** e2e dos fluxos: onboarding → matriz → grade (drag/conflito) → notas → config → export.

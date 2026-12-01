@@ -6,6 +6,7 @@ import {
   sampleCalendar,
   sampleCourse,
   sampleProfessores,
+  worstCourse,
 } from "./sample-data";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -15,6 +16,14 @@ export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in
  * (ex.: `bun run dev` no navegador) cai nos dados de exemplo.
  */
 export async function loadCourse(): Promise<Course> {
+  // break-ui (dev-only): ?data=worst troca a fonte de dados no boundary.
+  if (
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("data") === "worst"
+  ) {
+    return worstCourse;
+  }
   if (inTauri) {
     try {
       const c = await invoke<Course>("get_course");

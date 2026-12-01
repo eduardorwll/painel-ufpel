@@ -43,6 +43,7 @@ function DisciplineItem({
     <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
       <button
         onClick={() => setOpen((o) => !o)}
+        title={disciplina.nome}
         className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition hover:bg-slate-50 active:scale-[0.995] dark:hover:bg-slate-800/50"
       >
         <div className="min-w-0">
@@ -53,7 +54,12 @@ function DisciplineItem({
             <span className="tnum">{disciplina.creditos} cr</span>
             <span className="tnum">{disciplina.horas}h</span>
             {disciplina.prerequisitos.length > 0 && (
-              <Badge tone="amber">pré-req: {disciplina.prerequisitos.join(", ")}</Badge>
+              <Badge tone="amber">
+                pré-req:{" "}
+                {disciplina.prerequisitos.length > 3
+                  ? `${disciplina.prerequisitos.length} disciplinas`
+                  : disciplina.prerequisitos.join(", ")}
+              </Badge>
             )}
             {selecionada && <Badge tone="green">na grade</Badge>}
           </div>

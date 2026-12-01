@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Sidebar, type TabId } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
+import { DevDataToggle } from "./components/DevDataToggle";
 import { Calendar } from "./features/Calendar";
 import { Cockpit } from "./features/Cockpit";
 import { Configuracoes } from "./features/Configuracoes";
@@ -86,6 +87,7 @@ export default function App() {
   return (
     <div className="flex h-full flex-col">
       <TopBar />
+      <DevDataToggle />
       <div className="flex min-h-0 flex-1">
         <Sidebar
           active={tab}
