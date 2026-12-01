@@ -262,6 +262,7 @@ pub fn parse_course(html: &str, turmas: Vec<Turma>) -> Course {
             let semestre = if kind == "SEM" { Some(numero) } else { None };
             discs.push(Discipline {
                 codigo,
+                id: None,
                 nome,
                 carater,
                 creditos,
@@ -372,6 +373,7 @@ pub fn parse_discipline(html: &str, codigo: &str) -> Option<Discipline> {
 
     Some(Discipline {
         codigo: codigo.to_string(),
+        id: None,
         nome,
         carater: "OBRIGATORIA".to_string(),
         creditos,

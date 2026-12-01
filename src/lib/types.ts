@@ -26,6 +26,8 @@ export interface Turma {
 
 export interface Discipline {
   codigo: string;
+  /** Alias secundário (id numérico do portal). */
+  id?: string;
   nome: string;
   carater: Carater;
   creditos: number;

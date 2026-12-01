@@ -12,9 +12,10 @@
 - [x] **A2 · `scraper-cursos`** — `list_cursos` (índice) + `get_curso` (ficha + matriz + nº semestres).
   - Verify: 3 testes de fixture + teste real (`REAL_*`) → **358 cursos**; CC 3900 = **8 semestres / 41 disciplinas**.
   - Arquivos: `src-tauri/src/scraper_cursos.rs`, `tests/fixtures/{cursos-index,curso-detalhe}.html`, `commands.rs`.
-- [ ] **A3 · `scraper-disciplinas`** — `list_disciplinas` (7.186) + `get_disciplina` on-demand.
-  - Acceptance: PK única `codigo`; mapa `codigo↔id`; detalhe em `/disciplinas/id/{id}` e `/cod/{codigo}`.
-  - Verify: `cargo test` (fixture com as duas rotas).
+- [x] **A3 · `scraper-disciplinas`** — `list_disciplinas` (índice) + `get_disciplina_por_id` on-demand.
+  - PK única **`codigo`**; `id` numérico como alias (`Discipline.id`, opcional).
+  - Verify: 4 testes de fixture + teste real → **7.186 disciplinas**; detalhe 22000294 ok.
+  - Arquivos: `src-tauri/src/scraper_disciplinas.rs`, `tests/fixtures/disciplinas-*.html`.
 - [ ] **A4 · `scraper-professores`** — `list_servidores` (2.771 índice) + `get_servidor` **sob demanda**.
   - Acceptance: ficha (SIAPE, lotação, Lattes) + disciplinas/projetos do servidor.
   - Verify: `cargo test`.

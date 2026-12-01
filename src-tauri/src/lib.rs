@@ -7,6 +7,7 @@ mod repository;
 mod scraper;
 mod scraper_core;
 mod scraper_cursos;
+mod scraper_disciplinas;
 mod servidor;
 
 use commands::Db;
@@ -33,6 +34,8 @@ pub fn run() {
             commands::get_course,
             commands::list_cursos,
             commands::get_curso,
+            commands::list_disciplinas,
+            commands::get_disciplina_por_id,
             commands::scrape_course,
             commands::get_disciplina,
             commands::data_status,

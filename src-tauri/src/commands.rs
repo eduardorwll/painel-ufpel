@@ -1,5 +1,5 @@
-use crate::models::{AcademicCalendar, Course, CursoDetalhe, CursoResumo, Discipline, GradeOficial, NotaRegistro, ProfessorPerfil, Selecao};
-use crate::{calendario, repository, scraper, scraper_core, scraper_cursos, servidor};
+use crate::models::{AcademicCalendar, Course, CursoDetalhe, CursoResumo, Discipline, DisciplinaResumo, GradeOficial, NotaRegistro, ProfessorPerfil, Selecao};
+use crate::{calendario, repository, scraper, scraper_core, scraper_cursos, scraper_disciplinas, servidor};
 use rusqlite::Connection;
 use serde::Serialize;
 use std::sync::Mutex;
@@ -330,4 +330,61 @@ pub async fn get_curso(db: State<'_, Db>, codigo: String) -> Result<CursoDetalhe
         scraper_core::put(&conn, &url, "cursos", &codigo, &json, now).map_err(|e| e.to_string())?;
     }
     Ok(detalhe)
+}
+
+
+#[tauri::command]
+pub async fn list_disciplinas(db: State<'_, Db>) -> Result<Vec<DisciplinaResumo>, String> {
+    let now = scraper_core::now_secs();
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::init(&conn).map_err(|e| e.to_string())?;
+        if let Some(json) =
+            scraper_core::get(&conn, scraper_disciplinas::INDEX_URL, now, scraper_core::TTL_1D)
+                .map_err(|e| e.to_string())?
+        {
+            if let Ok(list) = serde_json::from_str::<Vec<DisciplinaResumo>>(&json) {
+                return Ok(list);
+            }
+        }
+    }
+    let html = scraper_disciplinas::fetch_index_html()
+        .await
+        .map_err(|e| e.to_string())?;
+    let list = scraper_disciplinas::parse_disciplines_index(&html);
+    let json = serde_json::to_string(&list).map_err(|e| e.to_string())?;
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::put(&conn, scraper_disciplinas::INDEX_URL, "disciplinas", "index", &json, now)
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(list)
+}
+
+#[tauri::command]
+pub async fn get_disciplina_por_id(db: State<'_, Db>, id: String) -> Result<Discipline, String> {
+    let url = scraper_disciplinas::by_id_url(&id);
+    let now = scraper_core::now_secs();
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::init(&conn).map_err(|e| e.to_string())?;
+        if let Some(json) = scraper_core::get(&conn, &url, now, scraper_core::TTL_1D)
+            .map_err(|e| e.to_string())?
+        {
+            if let Ok(d) = serde_json::from_str::<Discipline>(&json) {
+                return Ok(d);
+            }
+        }
+    }
+    let html = scraper_disciplinas::fetch_by_id_html(&id)
+        .await
+        .map_err(|e| e.to_string())?;
+    let d = scraper_disciplinas::parse_discipline_detail(&html, Some(&id))
+        .ok_or_else(|| format!("não foi possível interpretar a disciplina {id}"))?;
+    let json = serde_json::to_string(&d).map_err(|e| e.to_string())?;
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::put(&conn, &url, "disciplinas", &id, &json, now).map_err(|e| e.to_string())?;
+    }
+    Ok(d)
 }

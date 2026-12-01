@@ -21,6 +21,9 @@ pub struct Semester {
 #[serde(rename_all = "camelCase")]
 pub struct Discipline {
     pub codigo: String,
+    /// Alias secundário (id numérico do portal); PK continua sendo `codigo`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     pub nome: String,
     pub carater: String,
     pub creditos: i32,
@@ -173,4 +176,16 @@ pub struct CursoDetalhe {
     /// Nº de semestres da matriz curricular (base da meta de formatura).
     pub semestres: i32,
     pub disciplinas: i32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DisciplinaResumo {
+    /// Chave primária (código UFPel).
+    pub codigo: String,
+    /// Alias secundário (id numérico do portal).
+    pub id: String,
+    pub nome: String,
+    pub creditos: i32,
+    pub modalidade: String,
 }
