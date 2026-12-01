@@ -19,6 +19,7 @@ jobs:
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           OPENAI_MODEL: qwen4-max
+          GRAPHIFY_TOKEN_BUDGET: "20000"
         run: |
           test -n "$OPENCODE_API_KEY" || { echo "secret OPENCODE_API_KEY ausente"; exit 1; }
           bash scripts/indexar-base.sh

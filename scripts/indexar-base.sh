@@ -70,10 +70,14 @@ echo "→ graphify"
 if command -v graphify >/dev/null 2>&1; then
   BACKEND="${GRAPHIFY_BACKEND:-}"
   if [ -z "$BACKEND" ] && [ -n "${OPENAI_API_KEY:-}" ]; then BACKEND="openai"; fi
+  BUDGET_ARGS=()
+  if [ -n "${GRAPHIFY_TOKEN_BUDGET:-}" ]; then
+    BUDGET_ARGS=(--token-budget "$GRAPHIFY_TOKEN_BUDGET")
+  fi
   if [ -n "$BACKEND" ]; then
-    graphify extract "$ROOT" --backend "$BACKEND" --out "$ROOT/graphify-out" || echo "graphify: falhou"
+    graphify extract "$ROOT" --backend "$BACKEND" "${BUDGET_ARGS[@]}" --out "$ROOT/graphify-out" || echo "graphify: falhou"
   else
-    graphify extract "$ROOT" --out "$ROOT/graphify-out" || echo "graphify: falhou"
+    graphify extract "$ROOT" "${BUDGET_ARGS[@]}" --out "$ROOT/graphify-out" || echo "graphify: falhou"
   fi
 else
   echo "graphify indisponível"
