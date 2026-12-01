@@ -5,9 +5,8 @@ mod google;
 mod models;
 mod repository;
 mod scraper;
-// Consumido a partir de A2 (scraper-cursos); os testes já cobrem o contrato.
-#[allow(dead_code)]
 mod scraper_core;
+mod scraper_cursos;
 mod servidor;
 
 use commands::Db;
@@ -24,11 +23,16 @@ pub fn run() {
             std::fs::create_dir_all(&dir).ok();
             let conn = Connection::open(dir.join("painel.db")).expect("open sqlite");
             repository::init(&conn).ok();
+            // Cache de scraping + garbage collector na inicialização (default 2 meses).
+            scraper_core::init(&conn).ok();
+            scraper_core::gc(&conn, scraper_core::now_secs(), scraper_core::GC_DEFAULT).ok();
             app.manage(Db(Mutex::new(conn)));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_course,
+            commands::list_cursos,
+            commands::get_curso,
             commands::scrape_course,
             commands::get_disciplina,
             commands::data_status,

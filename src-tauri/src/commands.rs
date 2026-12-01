@@ -1,5 +1,5 @@
-use crate::models::{AcademicCalendar, Course, Discipline, GradeOficial, NotaRegistro, ProfessorPerfil, Selecao};
-use crate::{calendario, repository, scraper, servidor};
+use crate::models::{AcademicCalendar, Course, CursoDetalhe, CursoResumo, Discipline, GradeOficial, NotaRegistro, ProfessorPerfil, Selecao};
+use crate::{calendario, repository, scraper, scraper_core, scraper_cursos, servidor};
 use rusqlite::Connection;
 use serde::Serialize;
 use std::sync::Mutex;
@@ -276,4 +276,58 @@ pub async fn get_calendar_years() -> Result<Vec<i32>, String> {
         .await
         .map_err(|e| e.to_string())?;
     Ok(calendario::parse_years(&html))
+}
+
+
+#[tauri::command]
+pub async fn list_cursos(db: State<'_, Db>) -> Result<Vec<CursoResumo>, String> {
+    let now = scraper_core::now_secs();
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::init(&conn).map_err(|e| e.to_string())?;
+        if let Some(json) = scraper_core::get(&conn, scraper_cursos::INDEX_URL, now, scraper_core::TTL_1D)
+            .map_err(|e| e.to_string())?
+        {
+            if let Ok(list) = serde_json::from_str::<Vec<CursoResumo>>(&json) {
+                return Ok(list);
+            }
+        }
+    }
+    let html = scraper_cursos::fetch_index_html().await.map_err(|e| e.to_string())?;
+    let list = scraper_cursos::parse_course_index(&html);
+    let json = serde_json::to_string(&list).map_err(|e| e.to_string())?;
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::put(&conn, scraper_cursos::INDEX_URL, "cursos", "index", &json, now)
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(list)
+}
+
+#[tauri::command]
+pub async fn get_curso(db: State<'_, Db>, codigo: String) -> Result<CursoDetalhe, String> {
+    let url = scraper_cursos::curso_url(&codigo);
+    let now = scraper_core::now_secs();
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::init(&conn).map_err(|e| e.to_string())?;
+        if let Some(json) = scraper_core::get(&conn, &url, now, scraper_core::TTL_1D)
+            .map_err(|e| e.to_string())?
+        {
+            if let Ok(d) = serde_json::from_str::<CursoDetalhe>(&json) {
+                return Ok(d);
+            }
+        }
+    }
+    let html = scraper_cursos::fetch_curso_html(&codigo)
+        .await
+        .map_err(|e| e.to_string())?;
+    let detalhe = scraper_cursos::parse_course_detail(&html)
+        .ok_or_else(|| format!("não foi possível interpretar o curso {codigo}"))?;
+    let json = serde_json::to_string(&detalhe).map_err(|e| e.to_string())?;
+    {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        scraper_core::put(&conn, &url, "cursos", &codigo, &json, now).map_err(|e| e.to_string())?;
+    }
+    Ok(detalhe)
 }

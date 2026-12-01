@@ -6,7 +6,7 @@ const COURSE_URL: &str = "https://institucional.ufpel.edu.br/cursos/cod/3900";
 // Período de oferta atual (MVP). O ideal é derivar do calendário/portal.
 const PERIODO: &str = "2026/2";
 
-fn client() -> reqwest::Client {
+pub(crate) fn client() -> reqwest::Client {
     reqwest::Client::builder()
         .user_agent("PainelUFPel/0.1 (+https://github.com/eduardorwll/painel-ufpel)")
         .build()

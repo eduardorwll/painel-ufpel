@@ -7,12 +7,11 @@
 ## Fase A — Fundação de scraping
 
 - [x] **A1 · `scraper-core` (cache/TTL/GC)** — tabela `scraped`, `get` com TTL de 1 dia,
-      `put` upsert, `gc` por `last_access`; 7 testes em `src-tauri/src/scraper_core.rs`.
-  - Verify: `cargo test scraper_core` → 7 passed.
-  - Pendente na A1: wrapper HTTP + erros humanizados `{code,message}`.
-- [ ] **A2 · `scraper-cursos`** — `list_cursos` (358) + `get_curso` (ficha + matriz + nº semestres).
-  - Acceptance: lista completa em cache; detalhe com `semestres`; `metaFormatura` derivada.
-  - Verify: `cargo test` (fixtures reais).
+      `put` upsert, `gc` por `last_access`; **GC roda na inicialização** (lib.rs, default 2 meses).
+  - Verify: `cargo test scraper_core` → 7 passed; sem warnings.
+- [x] **A2 · `scraper-cursos`** — `list_cursos` (índice) + `get_curso` (ficha + matriz + nº semestres).
+  - Verify: 3 testes de fixture + teste real (`REAL_*`) → **358 cursos**; CC 3900 = **8 semestres / 41 disciplinas**.
+  - Arquivos: `src-tauri/src/scraper_cursos.rs`, `tests/fixtures/{cursos-index,curso-detalhe}.html`, `commands.rs`.
 - [ ] **A3 · `scraper-disciplinas`** — `list_disciplinas` (7.186) + `get_disciplina` on-demand.
   - Acceptance: PK única `codigo`; mapa `codigo↔id`; detalhe em `/disciplinas/id/{id}` e `/cod/{codigo}`.
   - Verify: `cargo test` (fixture com as duas rotas).

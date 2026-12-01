@@ -5,6 +5,14 @@ pub const TTL_1D: i64 = 86_400;
 /// GC padrão: 2 meses (remove páginas não acessadas há mais tempo que isto).
 pub const GC_DEFAULT: i64 = 60 * 86_400;
 
+/// Segundos Unix — relógio injetável nos testes das funções de cache.
+pub fn now_secs() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
 /// Cria a tabela de cache de scraping (uma linha por URL).
 pub fn init(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(

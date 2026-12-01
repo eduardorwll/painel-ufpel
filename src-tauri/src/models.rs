@@ -148,3 +148,29 @@ pub struct ProfessorPerfil {
     pub projetos: Vec<ProjetoResumo>,
     pub disciplinas: Vec<DisciplinaMin>,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CursoResumo {
+    pub codigo: String,
+    pub nome: String,
+    pub nivel: String,
+    pub grau: String,
+    pub turno: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CursoDetalhe {
+    pub codigo: String,
+    pub nome: String,
+    pub nivel: Option<String>,
+    pub grau: Option<String>,
+    pub modalidade: Option<String>,
+    pub turno: Option<String>,
+    pub unidade: Option<String>,
+    pub coordenador: Option<String>,
+    /// Nº de semestres da matriz curricular (base da meta de formatura).
+    pub semestres: i32,
+    pub disciplinas: i32,
+}
