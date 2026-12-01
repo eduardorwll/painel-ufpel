@@ -8,6 +8,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Rust](https://img.shields.io/badge/Rust-1.100-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/eduardorwll/painel-ufpel/actions/workflows/ci.yml/badge.svg)](https://github.com/eduardorwll/painel-ufpel/actions/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange.svg)](#roadmap)
 
 ---

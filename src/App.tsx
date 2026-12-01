@@ -12,6 +12,7 @@ import { Grades } from "./features/Grades";
 import { Matriz } from "./features/Matriz";
 import { Profile } from "./features/Profile";
 import { loadCalendar, loadCourse } from "./lib/data";
+import { usePersistence } from "./hooks/usePersistence";
 import { sampleCalendar } from "./lib/sample-data";
 import { useAppStore } from "./store/app-store";
 
@@ -21,12 +22,18 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
 
+  usePersistence();
+
   const { data: course, isLoading } = useQuery({ queryKey: ["course"], queryFn: loadCourse });
   const { data: calendar } = useQuery({ queryKey: ["calendar"], queryFn: () => loadCalendar() });
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 900) setCollapsed(true);
+  }, []);
 
   function openDisciplina(codigo: string) {
     setSelected(codigo);

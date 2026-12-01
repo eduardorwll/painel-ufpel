@@ -30,6 +30,8 @@ pub fn run() {
             commands::data_status,
             commands::get_calendario,
             commands::scrape_calendario,
+            commands::save_user_state,
+            commands::load_user_state,
             google::google_set_credentials,
             google::google_status,
             google::google_connect,

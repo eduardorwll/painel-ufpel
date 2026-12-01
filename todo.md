@@ -73,3 +73,13 @@
 - [ ] F16 bloqueio de horários · F15 múltiplos cenários · F17 gráfico de carga
 - [ ] F27 histórico + CRA · F30 backup/restore · F31 atalhos · F32 modo offline
 - [ ] Comparar grades lado a lado · notificações de abertura de turma
+
+## 🔧 Pós-MVP (P1–P7)
+
+- [x] **P4** Persistência em SQLite (espelho) + backup/restore JSON no Perfil
+- [x] **P5** Sidebar colapsa em telas < 900px; foco visível + `prefers-reduced-motion`
+- [x] **P6** CI de testes (`.github/workflows/ci.yml`: build + `bun test` + `cargo test`)
+- [x] **P7** `CHANGELOG.md` + `CONTRIBUTING.md` (ícones/auto-update/assinatura pendentes)
+- [ ] **P1** OAuth: validar no desktop + **rotacionar secret** + publicar app (interativo)
+- [ ] **P2** IA: validar com **chave/base URL reais** (interativo)
+- [ ] **P3** Scrapers reais: professor/projetos/outros cursos + índice dinâmico de anos

@@ -109,3 +109,24 @@ pub async fn scrape_calendario(db: State<'_, Db>, ano: i32) -> Result<AcademicCa
     }
     Ok(cal)
 }
+
+#[tauri::command]
+pub fn save_user_state(db: State<'_, Db>, state: String) -> Result<(), String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    conn.execute(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('user_state', ?1)",
+        rusqlite::params![state],
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn load_user_state(db: State<'_, Db>) -> Result<Option<String>, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    let mut stmt = conn
+        .prepare("SELECT value FROM meta WHERE key = 'user_state'")
+        .map_err(|e| e.to_string())?;
+    let v: Option<String> = stmt.query_row([], |r| r.get(0)).ok();
+    Ok(v)
+}
