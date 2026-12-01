@@ -41,6 +41,8 @@ pub fn run() {
             google::google_connect,
             google::google_add_events,
             ai::ai_set_key,
+            ai::ai_set_config,
+            ai::ai_get_config,
             ai::ai_status,
             ai::ai_insights,
         ])

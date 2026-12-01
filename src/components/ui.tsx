@@ -11,7 +11,7 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <div
       className={cn(
-        "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900",
+        "rounded-2xl border border-slate-200 bg-[#fcfcfd] p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900",
         className,
       )}
     >
@@ -46,7 +46,7 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
     violet: "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-200",
   };
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", tones[tone])}>
+    <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ring-black/5 dark:ring-white/10", tones[tone])}>
       {children}
     </span>
   );
@@ -60,7 +60,7 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
   const variants: Record<ButtonVariant, string> = {
-    primary: "bg-blue-600 text-white hover:bg-blue-700",
+    primary: "bg-[#00408f] text-white hover:bg-[#003a7f]",
     ghost: "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800",
     danger: "bg-rose-600 text-white hover:bg-rose-700",
     outline:

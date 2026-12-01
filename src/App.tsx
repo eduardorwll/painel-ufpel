@@ -10,7 +10,7 @@ import { Disciplina } from "./features/Disciplina";
 import { Ecosystem } from "./features/Ecosystem";
 import { Grades } from "./features/Grades";
 import { Matriz } from "./features/Matriz";
-import { Profile } from "./features/Profile";
+import { Configuracoes } from "./features/Configuracoes";
 import { loadCalendar, loadCourse } from "./lib/data";
 import { usePersistence } from "./hooks/usePersistence";
 import { sampleCalendar } from "./lib/sample-data";
@@ -77,7 +77,7 @@ export default function App() {
               {tab === "disciplina" && (
                 <Disciplina course={course} codigo={selected} onBack={() => setTab("matriz")} />
               )}
-              {tab === "perfil" && <Profile course={course} />}
+              {tab === "config" && <Configuracoes course={course} />}
               {tab === "notas" && <Grades course={course} />}
               {tab === "cockpit" && <Cockpit course={course} />}
               {tab === "ecossistema" && <Ecosystem />}

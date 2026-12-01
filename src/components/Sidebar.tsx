@@ -8,9 +8,9 @@ import {
   Network,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
   Sun,
   Table2,
-  User,
 } from "lucide-react";
 import { cn } from "../lib/cn";
 
@@ -19,7 +19,7 @@ export type TabId =
   | "matriz"
   | "grade"
   | "disciplina"
-  | "perfil"
+  | "config"
   | "notas"
   | "cockpit"
   | "ecossistema";
@@ -28,7 +28,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "matriz", label: "Matriz Curricular", icon: Table2 },
   { id: "grade", label: "Grade", icon: CalendarDays },
-  { id: "perfil", label: "Perfil", icon: User },
+  { id: "config", label: "Configurações", icon: Settings },
   { id: "notas", label: "Notas", icon: GraduationCap },
   { id: "cockpit", label: "Cockpit", icon: Gauge },
   { id: "ecossistema", label: "Ecossistema", icon: Network },
@@ -70,6 +70,7 @@ export function Sidebar({ active, onChange, collapsed, onToggle, theme, onToggle
               onClick={() => onChange(t.id)}
               className={cn(
                 "flex items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition active:scale-[0.98]",
+                collapsed && "justify-center px-0",
                 on
                   ? "bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200"
                   : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",

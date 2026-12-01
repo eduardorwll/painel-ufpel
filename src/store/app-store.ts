@@ -16,6 +16,8 @@ export interface NotaState {
   exame: number | null;
 }
 
+type AiProvider = "opencode-go" | "gemini";
+
 interface AppState {
   theme: "light" | "dark";
   semestreAtual: number;
@@ -24,6 +26,9 @@ interface AppState {
   selecionadas: TurmaSelecionada[];
   notas: NotaState[];
   self: Record<string, SelfPerception>;
+  aiProvider: AiProvider;
+  aiBaseUrl: string;
+  aiModel: string;
   toggleTheme: () => void;
   setPerfil: (p: Partial<Pick<AppState, "semestreAtual" | "metaFormatura" | "tetoCreditos">>) => void;
   addSelecionada: (s: TurmaSelecionada) => void;
@@ -32,6 +37,7 @@ interface AppState {
   clearGrade: () => void;
   upsertNota: (n: NotaState) => void;
   setSelf: (codigo: string, v: SelfPerception) => void;
+  setAi: (p: Partial<Pick<AppState, "aiProvider" | "aiBaseUrl" | "aiModel">>) => void;
   reset: () => void;
 }
 
@@ -46,6 +52,9 @@ const initial = {
   selecionadas: [] as TurmaSelecionada[],
   notas: [] as NotaState[],
   self: {} as Record<string, SelfPerception>,
+  aiProvider: "opencode-go" as AiProvider,
+  aiBaseUrl: "https://opencode.ai",
+  aiModel: "opencode-go/deepseek-v4-pro",
 };
 
 export const useAppStore = create<AppState>()(
@@ -75,11 +84,12 @@ export const useAppStore = create<AppState>()(
           notas: [...st.notas.filter((x) => x.disciplinaCodigo !== n.disciplinaCodigo), n],
         })),
       setSelf: (codigo, v) => set((st) => ({ self: { ...st.self, [codigo]: v } })),
+      setAi: (p) => set(p),
       reset: () => set({ ...initial }),
     }),
     {
       name: "painel-ufpel",
-      version: 2,
+      version: 3,
       // Corrige valores antigos (ex.: meta/semestre acima de 8).
       migrate: (persisted) => {
         const p = persisted as Record<string, unknown>;

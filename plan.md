@@ -256,3 +256,65 @@ Ajustes de usabilidade pedidos após o MVP:
 - **R3 · Dados**: 2+ turmas por disciplina (amostra) para simular escolha real.
 - **R4 · Dashboard**: remover pills de "Stack"/tecnologias (conteúdo de desenvolvimento).
 - **R5 · Perfil**: dashboard com números grandes + sliders (já aplicado).
+
+---
+
+## 13. Roadmap v2 consolidado (pós-testes — aguardando aprovação)
+
+> Resultado de reexecutar as skills (`spec-driven-development`, `planning-and-task-breakdown`,
+> `test-driven-development`, `api-and-interface-design`, `safe-refactor`, `break-ui`,
+> `design-taste-frontend`) sobre o retorno dos testes T1–T31.
+
+### 13.1 Capability Map (módulos estáveis)
+
+| Módulo (id) | Responsabilidade | Depende de |
+|---|---|---|
+| `ai-config` | Config de IA (provider/modelo/base_url/chave no keyring), máscara, erros humanizados | `foundation` |
+| `settings-hub` | Aba **Configurações** (Perfil + IA + aparência: paleta/off-white/contraste) | `ai-config` |
+| `scraper-discipline` | Ementa/objetivos/conteúdo/bibliografia + **turmas/professores reais** | `data-scraper`, `ai-config` |
+| `scraper-calendar` | Fim ("Último dia letivo"), recessos, feriados, exames, facultativos | `academic-calendar`, `ai-config` |
+| `grade-official` | "Simulador de rematrícula" + salvar grade oficial por semestre + **Histórico** | `calendar-grid`, `persistence` |
+| `grades-ux` | Notas só **matriculadas** + presets + "Calcular" + relatório + **auto-avanço** | `grade-official`, `grades` |
+| `export-ics` | Diálogo de destino + datas corretas + recessos/feriados/exames | `scraper-calendar`, `calendar-grid` |
+| `onboarding` | Tela de boas-vindas (nome + curso + semestre) | `settings-hub`, `grade-official` |
+| `ui-polish` | Drag fix, pré-req visível, sidebar centralizada, flexbox, origem visível | `calendar-grid`, `foundation` |
+| `tests-e2e` | Unit (carga/creditos) + E2E Playwright + tauri-driver | todos |
+
+**Ordem de build (sem ciclos):**
+`ai-config` → {`scraper-discipline`, `scraper-calendar`, `settings-hub`} → `grade-official` →
+`grades-ux` → `export-ics` · `onboarding` · `ui-polish` (paralelos) → `tests-e2e`.
+
+### 13.2 Contratos (api-and-interface-design)
+
+- `GradeOficial { semestre: number, itens: TurmaSelecionada[], salvaEm: string, origem: "simulador" }`
+- `HistoricoSemestre { semestre: number, grade: GradeOficial, notas: Nota[], concluido: boolean, periodoLetivo: string }`
+- `Settings { nome?, curso?, semestreAtual, metaFormatura, provider, model, baseUrl }` — chave **sempre no keyring**.
+- Comandos Tauri (novos/aprimorados): `save_grade_oficial`, `get_grade_oficial`, `list_historico`,
+  `save_settings`, `load_settings`, `ai_set_config`, `ai_status`, `scrape_discipline`, `scrape_calendario`.
+- Erros consistentes: `{ code, message }` humanizados; validação nas bordas (input do usuário e respostas de terceiros).
+
+### 13.3 Testes (TDD)
+
+- **Prove-It**: cada bug (T1, T10, T15, T18) ganha **teste de reprodução que falha** antes do fix.
+- **Unit (~80%)**: parsers (fixtures), grade-rules, auto-avanço, carga/creditos (T16), ICS.
+- **Integration (~15%)**: comandos Rust (SQLite + HTTP mock).
+- **E2E (~5%)**: Playwright (web) + tauri-driver (desktop) nos fluxos críticos.
+
+### 13.4 Boundaries
+
+- **Always**: TDD; fixtures congelados; `bun test` + `cargo test` antes de commit; `safe-refactor` (preservar comportamento).
+- **Ask first**: novo schema SQLite; nova dependência; envio de conteúdo ao provider (fallback IA).
+- **Never**: segredos no repo; scraping sem rate-limit; quebrar contratos existentes.
+
+### 13.5 Decisões confirmadas (questionário)
+
+1. **Configurações** = Perfil + IA + aparência (Cockpit só métricas + botão gerar).
+2. **Notas** = só disciplinas da grade oficial.
+3. **Semestre** = arquivar e avançar automaticamente.
+4. **Grades** = simulador → grade oficial por semestre → Histórico (última versão vigente).
+5. **Onboarding** = tela de boas-vindas agora.
+6. **Drag** = pela turma, com drop zone clara.
+7. **Paleta** = aproximação UFPel.
+8. **Scraping** = determinístico + fallback por IA.
+9. **Endpoints IA** = opencode go `…/api/experimental/generate/text`; Gemini `/v1beta/interactions` (verificar).
+10. **E2E** = Playwright (web) + tauri-driver (desktop).

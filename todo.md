@@ -1,85 +1,180 @@
-# Todo — e-UFPEL (checklist atual)
+# Todo — e-UFPEL (roadmap v2)
 
-> Base: `plan.md` (SPEC v2 + §12). Marque `[x]` ao concluir.
-> Legenda: **R\*** = refinamentos de UI v2 · **F\*** = features do plano.
+> Base: `plan.md` §13. **TDD obrigatório** (Prove-It para bugs). Tarefas S/M (≤5 arquivos).
+> Formato: **Acceptance** / **Verify** / **Deps** / **Files**.
 
-## ✅ Concluído (MVP + v2)
-
-- [x] **Fundação** — Tauri 2 + Vite + React + TS + bun; sidebar retrátil; tema claro/escuro
-- [x] **Dados** — scraper Rust (matriz + turmas + parser de horários) + SQLite + comandos Tauri
-- [x] **F05** — Matriz por semestre com flags e pré-requisitos
-- [x] **F12** — Escolha de turma e adicionar **por turma**
-- [x] **F13/F14** — Conflitos de horário/pré-requisito/créditos em tempo real
-- [x] **F19** — Página da disciplina (ementa/objetivos/bibliografia/turmas)
-- [x] **F24/F25** — Notas + regra 7/3/exame `(média+exame)/2 ≥ 5`
-- [x] **F18 (parcial)** — Export `.ics` recorrente (RRULE + EXDATE nos recessos)
-- [x] **F41/F42** — Cockpit (métricas + insights determinísticos + seletor de IA)
-- [x] **F44/F45** — Animações de scroll/transição + barra superior (fechar/fullscreen)
-- [x] **Branding** — isótipo próprio, fonte display (Chakra Petch), nome **e-UFPEL**
-- [x] **Testes** — `bun test` (conflitos/notas/ICS) + `cargo test` (parser)
-
-### Refinamentos de UI v2 (aplicados)
-
-- [x] **R1** Branding só na barra superior; sidebar sem sobreposição no colapso; label **"Matriz Curricular"**; aba "Disciplinas" removida
-- [x] **R2** Matriz com painel **engavetado** de turmas (slide-down) + adicionar por turma
-- [x] **R3** 2+ turmas por disciplina na amostra
-- [x] **R4** Remoção das pills de stack/tecnologias do Dashboard
-- [x] **R5** Perfil em dashboard com números grandes + sliders
+## ✅ Concluído
+- MVP (matriz, grade, disciplina, notas, cockpit, export) · OAuth · calendário CRA · IA live ·
+  ecossistema · persistência SQLite + backup · CI/release · P3 (professor real + índice de anos).
 
 ---
 
-## 🚧 Próximas fases (para sua aprovação)
+## ✅ Fase V2.1 · Configurações (`ai-config` + `settings-hub`) — concluída
 
-### Fase 9 — OAuth Google Calendar (código pronto; validar no desktop)
-- [x] OAuth 2.0 desktop — **loopback + PKCE** implementados em `google.rs`
-- [x] Credenciais e **refresh token no keyring do SO** (`keyring` crate)
-- [x] Criar eventos **recorrentes** via Calendar API (RRULE)
-- [x] Cartão **Google Calendar** na Grade (config + conectar + enviar) + fallback `.ics`
-- [ ] Validar fluxo interativo (consentimento no navegador + keyring) no desktop
-- **Verify:** `cargo test` (PKCE/URL/parse) ✓ · teste manual do consentimento
+### Task 1 — Comandos de config de IA
+- **Acceptance:** `ai_set_config(provider, baseUrl, model)` + `ai_status` com `hasKey`; chave no keyring.
+- **Verify:** `cargo test` (ai.rs).
+- **Deps:** — · **Files:** `src-tauri/src/ai.rs`, `commands.rs`, `lib.rs`.
 
-### Fase 3 — Calendário acadêmico (CRA) — concluído (MVP 2026)
-- [x] Parser do widget CRA (`cobalto-calendario`) para o ano
-- [x] Recessos + início/fim do semestre (alvo 2026/2) alimentando o export (`.ics` EXDATE + Google)
-- [x] Cache no SQLite + comandos `get_calendario` / `scrape_calendario`
-- [ ] Índice dinâmico de anos (seletor de ano) — reservado
-- **Verify:** `cargo test` (fixture do calendário) ✓
+### Task 2 — Aba "Configurações" (Perfil + IA + aparência)
+- **Acceptance:** Configurações reúne Perfil (sliders 1–8), IA (provider/modelo/base URL/chave) e aparência (tema); Cockpit fica só com métricas + botão "gerar insights".
+- **Verify:** `bun run build`.
+- **Deps:** T1 · **Files:** `src/features/Configuracoes.tsx` (novo), `src/App.tsx`, `src/components/Sidebar.tsx`, `src/features/Cockpit.tsx`.
 
-### Fase 6 — Ecossistema do portal — concluído (amostra)
-- [x] **F33** Página do professor (Lattes/áreas/projetos/disciplinas)
-- [x] **F34** Catálogo de projetos (pesquisa/extensão/ensino)
-- [x] **F35/F40** Visualização de matrizes de outros cursos
-- [x] **F36** Oferta por período (disciplinas ministradas) no perfil do professor
-- [ ] Scraper real de professor/projetos/outros cursos (hoje amostra; backend a expandir)
-- **Verify:** `bun run build` ✓
+### Task 3 — Máscara da chave + erros humanizados
+- **Acceptance:** após salvar, o campo mostra bolinhas (não vazio); erros com mensagem clara (sem silêncio).
+- **Verify:** `bun run build` + manual.
+- **Deps:** T2 · **Files:** `src/features/Configuracoes.tsx`.
 
-### Fase 10 — IA live — concluído (código)
-- [x] Comando `ai_insights` (opencode go OpenAI-compatible + Gemini) com chave no keyring
-- [x] Cockpit: provider/modelo/base URL/chave + "Gerar insights com IA"
-- [x] Fallback determinístico quando desligado/erro
-- [ ] Validar com chave real de provider (manual)
-- **Verify:** `cargo test` (extração de resposta) ✓
+### Task 4 — Endpoints corretos (opencode go / Gemini)
+- **Acceptance:** opencode go `POST {base}/api/experimental/generate/text` (Bearer); Gemini `POST {base}/v1beta/interactions` (verificar doc).
+- **Verify:** `cargo test` (montagem do payload/URL).
+- **Deps:** T1 · **Files:** `src-tauri/src/ai.rs`.
 
-### Fase 11 — Polish e lançamento — em andamento
-- [x] Fonte Chakra Petch empacotada localmente (offline, `public/fonts` + OFL)
-- [x] Acessibilidade: foco visível, `prefers-reduced-motion`, labels/aria
-- [x] Build de release (`tauri build --no-bundle`) — validar binário
-- [ ] Bundling nativo (deb/AppImage) — requer `dpkg-deb`/`linuxdeploy`/`appimagetool`
-- **Verify:** binário em `src-tauri/target/release/`
+### Task 5 — Paleta UFPel (aproximada) + off-white + contraste
+- **Acceptance:** tokens de cor (ground off-white, ink, accent azul UFPel); contraste ≥ 4.5:1; pills/células com contraste.
+- **Verify:** `bun run build` + `break-ui` (tema claro/escuro).
+- **Deps:** T2 · **Files:** `src/index.css`, `src/components/ui.tsx`.
+
+### Checkpoint V2.1 — Configurações central funciona; chave mascarada; cores ajustadas.
 
 ---
 
-## 📌 Backlog / ideias
-- [ ] F16 bloqueio de horários · F15 múltiplos cenários · F17 gráfico de carga
-- [ ] F27 histórico + CRA · F30 backup/restore · F31 atalhos · F32 modo offline
-- [ ] Comparar grades lado a lado · notificações de abertura de turma
+## 🚧 Fase V2.2 · Scrapers (`scraper-discipline` + `scraper-calendar`)
 
-## 🔧 Pós-MVP (P1–P7)
+### Task 6 — Documentar layouts do portal
+- **Acceptance:** nota em `docs/scraping.md` com os seletores/estrutura de: disciplina, professor e **últimos 4 calendários** CRA.
+- **Verify:** revisão manual (link de origem).
+- **Deps:** — · **Files:** `docs/scraping.md`.
 
-- [x] **P4** Persistência em SQLite (espelho) + backup/restore JSON no Perfil
-- [x] **P5** Sidebar colapsa em telas < 900px; foco visível + `prefers-reduced-motion`
-- [x] **P6** CI de testes (`.github/workflows/ci.yml`: build + `bun test` + `cargo test`)
-- [x] **P7** `CHANGELOG.md` + `CONTRIBUTING.md` (ícones/auto-update/assinatura pendentes)
-- [ ] **P1** OAuth: validar no desktop + **rotacionar secret** + publicar app (interativo)
-- [ ] **P2** IA: validar com **chave/base URL reais** (interativo)
-- [~] **P3** Scrapers reais: [x] professor + [x] índice de anos · [ ] projetos/catálogo e outros cursos reais (amostra)
+### Task 7 — Parser da disciplina (ementa/objetivos/conteúdo/bibliografia + turmas/professores reais)
+- **Acceptance:** extrai ementa, objetivos, conteúdo programático, bibliografia (básica/complementar) e turmas com **horário + professor (id)**; sem "Prof. Exemplo".
+- **Verify:** `cargo test` com fixtures reais.
+- **Deps:** T6 · **Files:** `src-tauri/src/scraper.rs`, `tests/fixtures/disciplina.html`.
+
+### Task 8 — Parser do calendário completo
+- **Acceptance:** extrai `Último dia letivo de YYYY/S.` (fim), `INÍCIO`, recessos, feriados, início dos exames, facultativos (padrões dos últimos 4 anos).
+- **Verify:** `cargo test` com fixtures dos últimos 4 calendários.
+- **Deps:** T6 · **Files:** `src-tauri/src/calendario.rs`, `tests/fixtures/calendario-*.html`.
+
+### Task 9 — Fallback por IA no parsing
+- **Acceptance:** se o parse determinístico falhar, tenta o provider (opencode go/Gemini) com o conteúdo; resultado validado na borda.
+- **Verify:** `cargo test` (mock).
+- **Deps:** T1, T7/T8 · **Files:** `src-tauri/src/scraper.rs`, `calendario.rs`.
+
+### Task 10 — Origem visível
+- **Acceptance:** botão/link "fonte" em cada dado scrapeado (disciplina/professor/calendário), abrindo a página original.
+- **Verify:** `bun run build`.
+- **Deps:** T7/T8 · **Files:** `src/features/Disciplina.tsx`, `Ecosystem.tsx`, `Calendar.tsx`.
+
+### Checkpoint V2.2 — dados reais (sem "Prof. Exemplo") + .ics com datas/recessos corretos.
+
+---
+
+## 🚧 Fase V2.3 · Grade oficial + histórico (`grade-official` + `grades-ux`)
+
+### Task 11 — Modelo + comandos de grade/histórico
+- **Acceptance:** `GradeOficial`/`HistoricoSemestre` (serde); `save_grade_oficial`, `get_grade_oficial`, `list_historico` no SQLite.
+- **Verify:** `cargo test`.
+- **Deps:** — · **Files:** `models.rs`, `repository.rs`, `commands.rs`, `lib.rs`.
+
+### Task 12 — "Simulador de rematrícula" + salvar grade oficial
+- **Acceptance:** aba renomeada; botão "Salvar como grade oficial" grava por semestre.
+- **Verify:** `bun run build`.
+- **Deps:** T11 · **Files:** `src/features/Matriz.tsx`, `src/components/Sidebar.tsx`, `src/lib/grade.ts`.
+
+### Task 13 — Aba "Histórico"
+- **Acceptance:** lista grades oficiais + notas por semestre; semestres passados editáveis com **dupla confirmação**; última versão salva é a vigente.
+- **Verify:** `bun run build`.
+- **Deps:** T12 · **Files:** `src/features/Historico.tsx` (novo), `src/App.tsx`, `src/components/Sidebar.tsx`.
+
+### Task 14 — Notas: matriculadas + presets + Calcular + relatório
+- **Acceptance:** só disciplinas da grade oficial; input numérico **sem setinhas**; presets; botão "Calcular" com mini-relatório ("focar em X").
+- **Verify:** `bun test` (lógica de filtro/relatório) + build.
+- **Deps:** T13 · **Files:** `src/features/Grades.tsx`, `src/index.css`.
+
+### Task 15 — Auto-avanço de semestre
+- **Acceptance:** quando `Último dia letivo`/recesso passa, o semestre atual arquiva e o próximo vira atual (com aviso).
+- **Verify:** `bun test` (lógica de data).
+- **Deps:** T11, T8 · **Files:** `src/lib/semestre.ts` (novo), `src/store/app-store.ts`.
+
+### Checkpoint V2.3 — grade oficial + histórico + notas corretas e auto-avanço.
+
+---
+
+## 🚧 Fase V2.4 · Onboarding
+
+### Task 16 — Tela de boas-vindas
+- **Acceptance:** no primeiro uso, pede **nome + curso + semestre atual**; persiste em Settings.
+- **Verify:** `bun run build`.
+- **Deps:** T2, T12 · **Files:** `src/features/Onboarding.tsx` (novo), `src/App.tsx`.
+
+---
+
+## 🚧 Fase V2.5 · UI polish + export (`ui-polish` + `export-ics`)
+
+### Task 17 — Drag & drop (fix)
+- **Acceptance:** pill **não some atrás do calendário** (z-index) e a **drop zone** fica clara; drop adiciona pela turma escolhida.
+- **Verify:** manual + Playwright (drag).
+- **Deps:** — · **Files:** `src/features/Calendar.tsx`.
+
+### Task 18 — Pré-requisito visível
+- **Acceptance:** badge/aviso claro de pré-requisito pendente na matriz e na grade.
+- **Verify:** `bun test` (conflito PRE_REQ) + build.
+- **Deps:** — · **Files:** `src/features/Matriz.tsx`, `src/features/Calendar.tsx`.
+
+### Task 19 — Sidebar centralizada
+- **Acceptance:** ícones centralizados quando colapsada (sem margem maior à direita). *(iniciado)*
+- **Verify:** `bun run build`.
+- **Deps:** — · **Files:** `src/components/Sidebar.tsx`.
+
+### Task 20 — Flexbox no layout
+- **Acceptance:** layout app e web usam flexbox (sem overflow lateral).
+- **Verify:** `bun run build` + inspeção 1440/768/390.
+- **Deps:** — · **Files:** `src/App.tsx`, `src/index.css`.
+
+### Task 21 — Export `.ics` (destino + datas + recessos)
+- **Acceptance:** diálogo "Salvar como" (Tauri dialog) + datas corretas do calendário + recessos/feriados/exames/facultativos no `.ics`.
+- **Verify:** `bun test` (ICS) + `cargo test` (calendário).
+- **Deps:** T8 · **Files:** `src/lib/ics.ts`, `src/features/Calendar.tsx`, `src-tauri/src/commands.rs` (dialog).
+
+### Task 22 — break-ui (dados extremos)
+- **Acceptance:** toggle dev "Demo/Worst case" com nomes longos, lista vazia, 1 item, 1000+ turmas, diacríticos; relatório de quebras + fixes.
+- **Verify:** manual + screenshots.
+- **Deps:** — · **Files:** `src/lib/sample-data.ts` (fixtures worst-case).
+
+### Checkpoint V2.5 — bugs de UI resolvidos; .ics correto; UI resistente a dados extremos.
+
+---
+
+## 🚧 Fase V2.6 · Testes E2E
+
+### Task 23 — Playwright (web)
+- **Acceptance:** e2e dos fluxos: onboarding → matriz → grade (drag/conflito) → notas → config → export.
+- **Verify:** `bunx playwright test`.
+- **Deps:** V2.1–V2.5 · **Files:** `e2e/*.spec.ts`, `playwright.config.ts`.
+
+### Task 24 — tauri-driver (desktop)
+- **Acceptance:** e2e no app real (fluxo crítico).
+- **Verify:** `tauri-driver` + webdriver.
+- **Deps:** T23 · **Files:** `src-tauri/tests/e2e.rs` (ou spec).
+
+### Task 25 — CI roda E2E
+- **Acceptance:** `ci.yml` executa unit + E2E web.
+- **Verify:** push → Actions verde.
+- **Deps:** T23 · **Files:** `.github/workflows/ci.yml`.
+
+### Checkpoint V2.6 — suíte completa verde (unit + integração + E2E).
+
+---
+
+## Riscos
+| Risco | Impacto | Mitigação |
+|---|---|---|
+| Layout do portal muda | parser quebra | fixtures congelados + fallback IA |
+| Endpoint Gemini incerto (`/v1beta/interactions`) | IA falha | verificar doc antes de T4; fallback determinístico |
+| Auto-avanço com data errada | histórico errado | derivar só do calendário; aviso antes de arquivar |
+| E2E desktop (tauri-driver) frágil | CI lento | E2E web primeiro; desktop separado |
+
+## Observação
+Pequenas edições já aplicadas no working tree (setinhas dos inputs — Task 14; centralização da sidebar — Task 19) serão commitadas junto com o trabalho aprovado.
