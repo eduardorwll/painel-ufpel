@@ -49,7 +49,7 @@ export function Dashboard({
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Visão geral</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          {course.nome} · semestre atual {semestreAtual}
+          {course.nome} · semestre atual {Math.min(semestreAtual, course.semestres.length)}
         </p>
       </header>
 

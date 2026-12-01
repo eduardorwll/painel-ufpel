@@ -35,10 +35,13 @@ interface AppState {
   reset: () => void;
 }
 
+/** Curso de Ciência da Computação da UFPel tem 8 semestres na matriz. */
+export const CURSO_SEMESTRES = 8;
+
 const initial = {
   theme: "dark" as const,
   semestreAtual: 1,
-  metaFormatura: 10,
+  metaFormatura: CURSO_SEMESTRES,
   tetoCreditos: 28,
   selecionadas: [] as TurmaSelecionada[],
   notas: [] as NotaState[],
@@ -74,6 +77,17 @@ export const useAppStore = create<AppState>()(
       setSelf: (codigo, v) => set((st) => ({ self: { ...st.self, [codigo]: v } })),
       reset: () => set({ ...initial }),
     }),
-    { name: "painel-ufpel" },
+    {
+      name: "painel-ufpel",
+      version: 2,
+      // Corrige valores antigos (ex.: meta/semestre acima de 8).
+      migrate: (persisted) => {
+        const p = persisted as Record<string, unknown>;
+        const clamp = (v: unknown) => Math.max(1, Math.min(Number(v) || 1, CURSO_SEMESTRES));
+        if (p.semestreAtual !== undefined) p.semestreAtual = clamp(p.semestreAtual);
+        if (p.metaFormatura !== undefined) p.metaFormatura = clamp(p.metaFormatura);
+        return p as unknown as AppState;
+      },
+    },
   ),
 );

@@ -69,7 +69,7 @@ export default function App() {
               {tab === "disciplina" && (
                 <Disciplina course={course} codigo={selected} onBack={() => setTab("matriz")} />
               )}
-              {tab === "perfil" && <Profile />}
+              {tab === "perfil" && <Profile course={course} />}
               {tab === "notas" && <Grades course={course} />}
               {tab === "cockpit" && <Cockpit course={course} />}
             </motion.div>

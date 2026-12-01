@@ -1,5 +1,6 @@
 import { Button, Card, Slider } from "../components/ui";
-import { useAppStore } from "../store/app-store";
+import type { Course } from "../lib/types";
+import { CURSO_SEMESTRES, useAppStore } from "../store/app-store";
 
 function BigStat({
   title,
@@ -35,8 +36,12 @@ function BigStat({
   );
 }
 
-export function Profile() {
-  const { semestreAtual, metaFormatura, tetoCreditos, setPerfil, reset } = useAppStore();
+export function Profile({ course }: { course: Course }) {
+  const totalSemestres = Math.max(1, course.semestres.length || CURSO_SEMESTRES);
+  const { semestreAtual, metaFormatura, setPerfil, reset } = useAppStore();
+
+  const semAtual = Math.max(1, Math.min(semestreAtual, totalSemestres));
+  const meta = Math.max(semAtual, Math.min(metaFormatura, totalSemestres));
 
   return (
     <div className="space-y-6">
@@ -47,32 +52,24 @@ export function Profile() {
         </p>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <BigStat
           title="Semestre atual"
-          value={semestreAtual}
+          value={semAtual}
           suffix="º"
-          sub={`de ${metaFormatura} semestres`}
+          sub={`de ${totalSemestres} semestres`}
           min={1}
-          max={20}
+          max={totalSemestres}
           onChange={(v) => setPerfil({ semestreAtual: v })}
         />
         <BigStat
           title="Meta de formatura"
-          value={metaFormatura}
+          value={meta}
           suffix="º"
-          sub="semestre alvo"
-          min={1}
-          max={20}
+          sub="semestre alvo de conclusão"
+          min={semAtual}
+          max={totalSemestres}
           onChange={(v) => setPerfil({ metaFormatura: v })}
-        />
-        <BigStat
-          title="Carga máxima"
-          value={tetoCreditos}
-          sub="créditos por semestre"
-          min={1}
-          max={60}
-          onChange={(v) => setPerfil({ tetoCreditos: v })}
         />
       </div>
 

@@ -13,7 +13,8 @@ const TONE: Record<Situacao, "slate" | "green" | "amber" | "red"> = {
 };
 
 export function Grades({ course }: { course: Course }) {
-  const { notas, upsertNota, semestreAtual } = useAppStore();
+  const { notas, upsertNota, semestreAtual: semestreRaw } = useAppStore();
+  const semestreAtual = Math.min(semestreRaw, course.semestres.length || 1);
   const notaMap = useMemo(() => new Map(notas.map((n) => [n.disciplinaCodigo, n])), [notas]);
 
   const semestreAtualDisciplinas = useMemo(() => {
