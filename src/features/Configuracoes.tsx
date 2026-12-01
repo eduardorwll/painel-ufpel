@@ -20,7 +20,7 @@ const OPENCODE_MODELS = [
 const GEMINI_MODELS = ["gemini-4-argon", "gemini-2.5-pro", "gemini-2.5-flash"];
 
 const DEFAULT_BASE = {
-  "opencode-go": "https://opencode.ai",
+  "opencode-go": "https://opencode.ai/zen/go/v1",
   gemini: "https://generativelanguage.googleapis.com",
 } as const;
 

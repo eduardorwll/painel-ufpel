@@ -152,13 +152,19 @@ pub fn extract_json_block(text: &str) -> Option<String> {
     Some(text[start..=end].to_string())
 }
 
+/// Remove o prefixo de config `opencode-go/` — a API espera o id puro do modelo.
+fn api_model(model: &str) -> &str {
+    model.strip_prefix("opencode-go/").unwrap_or(model)
+}
+
 /// Monta a URL de completion por provider (base sem barra final).
+/// OpenCode Go é OpenAI-compatible: `{base}/chat/completions`.
 fn endpoint(provider: &str, base: &str) -> String {
     let base = base.trim_end_matches('/');
     if provider == "gemini" {
         format!("{base}/v1beta/interactions")
     } else {
-        format!("{base}/api/experimental/generate/text")
+        format!("{base}/chat/completions")
     }
 }
 
@@ -187,7 +193,10 @@ async fn complete(
         let v: Value = resp.json().await.map_err(|e| e.to_string())?;
         extract_gemini(&v).ok_or_else(|| "Resposta inesperada da Gemini.".to_string())
     } else {
-        let body = serde_json::json!({ "prompt": prompt, "model": model });
+        let body = serde_json::json!({
+            "model": api_model(model),
+            "messages": [{ "role": "user", "content": prompt }]
+        });
         let resp = client
             .post(url)
             .bearer_auth(key)
@@ -248,14 +257,20 @@ mod tests {
     #[test]
     fn builds_opencode_endpoint() {
         assert_eq!(
-            endpoint("opencode-go", "https://opencode.ai"),
-            "https://opencode.ai/api/experimental/generate/text"
+            endpoint("opencode-go", "https://opencode.ai/zen/go/v1"),
+            "https://opencode.ai/zen/go/v1/chat/completions"
         );
         // barra final não duplica
         assert_eq!(
-            endpoint("opencode-go", "https://opencode.ai/"),
-            "https://opencode.ai/api/experimental/generate/text"
+            endpoint("opencode-go", "https://opencode.ai/zen/go/v1/"),
+            "https://opencode.ai/zen/go/v1/chat/completions"
         );
+    }
+
+    #[test]
+    fn strips_opencode_model_prefix() {
+        assert_eq!(api_model("opencode-go/kimi-k3"), "kimi-k3");
+        assert_eq!(api_model("kimi-k3"), "kimi-k3");
     }
 
     #[test]

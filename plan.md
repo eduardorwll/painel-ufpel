@@ -317,7 +317,7 @@ Ajustes de usabilidade pedidos após o MVP:
 6. **Drag** = pela turma, com drop zone clara.
 7. **Paleta** = aproximação UFPel.
 8. **Scraping** = determinístico + fallback por IA.
-9. **Endpoints IA** = opencode go `…/api/experimental/generate/text`; Gemini `/v1beta/interactions` (verificar).
+9. **Endpoints IA** = opencode go `https://opencode.ai/zen/go/v1/chat/completions`; Gemini `/v1beta/interactions` (verificar).
 10. **E2E** = Playwright (web) + tauri-driver (desktop).
 
 ---
