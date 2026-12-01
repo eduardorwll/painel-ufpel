@@ -155,6 +155,8 @@
 
 ## 🚧 Fase V2.6 · Testes E2E
 
+> ✅ Task 23 (Playwright: 4 testes passando) e 25 (CI roda E2E). ⏳ Task 24 (tauri-driver, precisa de display).
+
 ### Task 23 — Playwright (web)
 - **Acceptance:** e2e dos fluxos: onboarding → matriz → grade (drag/conflito) → notas → config → export.
 - **Verify:** `bunx playwright test`.
