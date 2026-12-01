@@ -3,6 +3,7 @@ mod calendario;
 mod chat_index;
 mod commands;
 mod google;
+mod graph_context;
 mod models;
 mod repository;
 mod scraper;
@@ -15,6 +16,8 @@ mod scraper_unidades;
 mod servidor;
 
 use commands::Db;
+
+pub struct Graph(pub Mutex<Option<graph_context::GraphContext>>);
 use rusqlite::Connection;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -33,6 +36,7 @@ pub fn run() {
             scraper_core::gc(&conn, scraper_core::now_secs(), scraper_core::GC_DEFAULT).ok();
             chat_index::init(&conn).ok();
             app.manage(Db(Mutex::new(conn)));
+            app.manage(Graph(Mutex::new(graph_context::load(Some(app.handle())))));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -50,6 +54,8 @@ pub fn run() {
             commands::chat_reindex,
             commands::chat_search,
             commands::chat_index_status,
+            commands::chat_graph_status,
+            commands::chat_graph_query,
             commands::chat_ask,
             commands::scrape_course,
             commands::get_disciplina,

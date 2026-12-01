@@ -1,4 +1,5 @@
 use crate::models::{AcademicCalendar, Course, CursoDetalhe, CursoResumo, Discipline, DisciplinaResumo, GradeOficial, NotaRegistro, ProfessorPerfil, ProjetoDetalhe, ProjetoListado, Selecao, ServidorDetalhe, ServidorResumo, UnidadeDetalhe, UnidadeResumo};
+use crate::graph_context::{GraphQueryResult, GraphStatus};
 use crate::{calendario, chat_index, repository, scraper, scraper_core, scraper_cursos, scraper_disciplinas, scraper_professores, scraper_projetos, scraper_unidades, servidor};
 use rusqlite::Connection;
 use serde::Serialize;
@@ -593,7 +594,35 @@ pub struct ChatAnswer {
 }
 
 #[tauri::command]
-pub async fn chat_ask(db: State<'_, Db>, message: String) -> Result<ChatAnswer, String> {
+pub fn chat_graph_status(graph: State<'_, crate::Graph>) -> GraphStatus {
+    graph
+        .0
+        .lock()
+        .ok()
+        .and_then(|g| g.as_ref().map(|x| x.status()))
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn chat_graph_query(
+    graph: State<'_, crate::Graph>,
+    term: String,
+    limit: Option<usize>,
+) -> GraphQueryResult {
+    graph
+        .0
+        .lock()
+        .ok()
+        .and_then(|g| g.as_ref().map(|x| x.query(&term, limit.unwrap_or(10))))
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub async fn chat_ask(
+    db: State<'_, Db>,
+    graph: State<'_, crate::Graph>,
+    message: String,
+) -> Result<ChatAnswer, String> {
     let hits = {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
         chat_index::ensure_fresh(&conn).map_err(|e| e.to_string())?;
@@ -604,10 +633,25 @@ pub async fn chat_ask(db: State<'_, Db>, message: String) -> Result<ChatAnswer, 
         .map(|h| format!("- {} ({}) — {}", h.title, h.url, h.snippet))
         .collect::<Vec<_>>()
         .join("\n");
-    let prompt = format!(
-        "Responda de forma direta e curta, baseando-se APENAS no contexto local abaixo. \
-         Se não houver resposta, diga o que falta e sugira buscar no portal.\n\nContexto:\n{contexto}\n\nPergunta: {message}"
-    );
+    // Contexto estrutural do grafo (se empacotado): nós + relações de 1 hop.
+    let grafo = {
+        let g = graph.0.lock().ok();
+        g.as_ref()
+            .and_then(|x| x.as_ref())
+            .map(|gc| gc.context_for(&message, 6))
+            .unwrap_or_default()
+    };
+    let prompt = if grafo.is_empty() {
+        format!(
+            "Responda de forma direta e curta, baseando-se APENAS no contexto local abaixo. \
+             Se não houver resposta, diga o que falta e sugira buscar no portal.\n\nContexto:\n{contexto}\n\nPergunta: {message}"
+        )
+    } else {
+        format!(
+            "Responda de forma direta e curta, baseando-se APENAS no contexto local abaixo. \
+             Se não houver resposta, diga o que falta e sugira buscar no portal.\n\nContexto:\n{contexto}\n\nRelações do grafo:\n{grafo}\n\nPergunta: {message}"
+        )
+    };
     match crate::ai::complete_with_defaults(prompt).await {
         Ok(answer) => Ok(ChatAnswer { answer, hits, used_ai: true }),
         Err(_) => Ok(ChatAnswer {

@@ -30,3 +30,6 @@ playwright-report/
 
 # Mapeamento do portal (dados gerados, grandes)
 mapeamento/out/
+
+# Grafo empacotado (gerado por scripts/empacotar-grafo.sh)
+src-tauri/assets/graph.json
