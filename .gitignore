@@ -27,3 +27,6 @@ playwright-report/
 
 # Binários locais do E2E gráfico (Xvfb/xdotool extraídos sem root)
 .tools/
+
+# Mapeamento do portal (dados gerados, grandes)
+mapeamento/out/
