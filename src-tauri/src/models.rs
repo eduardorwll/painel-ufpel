@@ -189,3 +189,42 @@ pub struct DisciplinaResumo {
     pub creditos: i32,
     pub modalidade: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServidorResumo {
+    pub id: String,
+    pub nome: String,
+    pub cargo: String,
+    pub unidade: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServidorDetalhe {
+    pub id: String,
+    pub nome: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub siape: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub categoria: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cargo: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub classe: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub titulacao: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lotacao: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub regime: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub situacao: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lattes_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub formacao: Option<String>,
+    pub areas: Vec<String>,
+    pub disciplinas: Vec<DisciplinaMin>,
+    pub projetos: Vec<ProjetoResumo>,
+}

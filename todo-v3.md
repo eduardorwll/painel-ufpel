@@ -16,9 +16,10 @@
   - PK única **`codigo`**; `id` numérico como alias (`Discipline.id`, opcional).
   - Verify: 4 testes de fixture + teste real → **7.186 disciplinas**; detalhe 22000294 ok.
   - Arquivos: `src-tauri/src/scraper_disciplinas.rs`, `tests/fixtures/disciplinas-*.html`.
-- [ ] **A4 · `scraper-professores`** — `list_servidores` (2.771 índice) + `get_servidor` **sob demanda**.
-  - Acceptance: ficha (SIAPE, lotação, Lattes) + disciplinas/projetos do servidor.
-  - Verify: `cargo test`.
+- [x] **A4 · `scraper-professores`** — `list_servidores` (índice) + `get_servidor` **sob demanda**.
+  - Acceptance: ficha (SIAPE, categoria, cargo, lotação, Lattes) + disciplinas/projetos.
+  - Verify: 3 testes de fixture + teste real → **2.756 servidores únicos**; WAGNER TENFEN ok.
+  - Arquivos: `src-tauri/src/scraper_professores.rs`, `tests/fixtures/servidores-*.html`.
 - [ ] **A5 · `scraper-projetos`** — `list_projetos(filtros)` + `get_projeto` (ficha + equipe + financeiro opcional).
   - Acceptance: `financeiro.fontes`/`plano` quando houver; ausente quando vazio; equipe com vínculos.
   - Verify: `cargo test` (fixture com e sem financeiro).
