@@ -15,15 +15,22 @@ jobs:
           curl -LsSf https://astral.sh/uv/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           uv tool install "graphifyy[openai]" --force
-      - name: Gerar grafo (OpenCode Go)
+      - name: Gerar grafo (OpenCode Go com fallback local)
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           OPENAI_MODEL: qwen4-max
           GRAPHIFY_TOKEN_BUDGET: "20000"
         run: |
-          test -n "$OPENCODE_API_KEY" || { echo "secret OPENCODE_API_KEY ausente"; exit 1; }
-          bash scripts/indexar-base.sh
-          bash scripts/empacotar-grafo.sh
+          if [ -n "$OPENCODE_API_KEY" ]; then
+            bash scripts/indexar-base.sh || true
+            if [ -s graphify-out/graphify-out/graph.json ]; then
+              bash scripts/empacotar-grafo.sh
+            else
+              echo "::warning::Geracao via OpenCode Go nao produziu graph.json (cota/erro); usando fallback em src-tauri/assets/graph.json"
+            fi
+          else
+            echo "::warning::OPENCODE_API_KEY ausente; usando fallback em src-tauri/assets/graph.json"
+          fi
           test -s src-tauri/assets/graph.json
           python3 -c "import json; d=json.load(open('src-tauri/assets/graph.json')); assert d.get('nodes'), 'grafo vazio'; print('grafo:', len(d['nodes']), 'nos /', len(d.get('links',[])), 'arestas')"
       - uses: actions/upload-artifact@v4
