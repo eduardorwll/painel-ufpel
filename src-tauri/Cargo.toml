@@ -4,6 +4,7 @@ version = "0.3.0"
 description = "Painel UFPel — Central de Controle do Estudante (Ciência da Computação)"
 authors = ["eduardorwll"]
 edition = "2024"
+default-run = "painel-ufpel"
 
 [lib]
 name = "painel_ufpel_lib"
