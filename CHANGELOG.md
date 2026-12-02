@@ -5,6 +5,31 @@ Todas as mudanças relevantes do **e-UFPEL** são registradas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] — 2026-12-01
+
+### Adicionado
+- **Mapeamento 1:1 do portal** (14.043 entidades) com crawler Playwright e relatório.
+- **Scrapers modulares**: `scraper-core` (cache com TTL de 1 dia + GC configurável), cursos (matriz
+  dinâmica), disciplinas (PK `codigo` + alias `id`), servidores sob demanda, projetos (equipe +
+  financeiro opcional) e unidades (hierarquia).
+- **Onboarding em gaveta** com todos os cursos da UFPel e matriz do curso escolhido.
+- **Páginas Disciplinas/Professores/Projetos/Unidades** com busca, detalhe e link de origem.
+- **Sidebar por categorias**; Configurações no rodapé (ícone) e tema como interruptor.
+- **Simulador com calendário ao vivo** + subaba de optativas de outros cursos; **Grade** vira
+  visualizador/exportador com histórico lateral.
+- **Notas** sem presets, seletor de semestre e **salvar explícito** (confirma só em passado).
+- **Dashboard** com módulos de scraping; **Configurações** com "Limpar cache" e retenção do GC.
+- **Chat de IA flutuante**: busca local, permissão para alterar, desfazer, scrape sob demanda,
+  índice SQLite auto-fresco e **grafo empacotado** (graphify) consultado a 1 hop.
+- **Grafo no CI** (workflow `Grafo`) gerado com OpenCode Go e empacotado no bundle.
+
+### Corrigido
+- Endpoint do OpenCode Go (OpenAI-compatible `/zen/go/v1/chat/completions`) + `x-opencode-session`.
+- Chave do OpenCode Go resolvida do keyring do app (ou `.env`) para o graphify.
+
+### Qualidade
+- 60 testes Rust, 44 unitários, 29 E2E; CI verde com grafo (1465 nós / 3000 arestas).
+
 ## [0.2.0] — 2026-12-01
 
 ### Adicionado
